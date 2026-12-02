@@ -58,6 +58,10 @@ test('a second install in an unrefreshed shell completes with the same files', {
   const second = install();
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(await snapshot(), afterFirst);
+  for (const role of ['explorer', 'reviewer', 'worker']) {
+    const filename = role + '.toml';
+    assert.equal(realpathSync(join(home, '.codex/agents', filename)), realpathSync(join(repo, 'agents/codex', filename)));
+  }
 
   const settings = JSON.parse(afterFirst[0]);
   const stop = settings.hooks.Stop.flatMap(group => group.hooks.map(hook => hook.command));

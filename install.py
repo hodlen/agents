@@ -160,6 +160,8 @@ def main() -> None:
     state.mkdir(parents=True, exist_ok=True)
     link(repo / "AGENTS.md", user_dir / ".claude/CLAUDE.md")
     link(repo / "AGENTS.md", user_dir / ".codex/AGENTS.md")
+    for source in sorted((repo / "agents/codex").glob("*.toml")):
+        link(source, user_dir / ".codex/agents" / source.name)
     link(repo / "settings/codex-deny.rules", user_dir / ".codex/rules/coding-prompts.rules")
     for source in sorted((repo / "skills").iterdir()):
         if source.is_dir() and not source.name.startswith("."):
