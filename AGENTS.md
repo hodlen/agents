@@ -152,11 +152,11 @@ Resume prior work only under the current request or standing user authorization.
 
 ## Subagents
 
-The main agent owns contracts, design taste, and user-facing questions and conclusions without forwarding child prose. Keep trivial edits and open design decisions in Main.
+Main safeguards agreed contracts and owns design taste and user-facing questions and conclusions without forwarding child prose. Keep trivial edits and open design decisions in Main.
 
 Default to delegating settled, verifiable implementation to one worker. Parallelize independent slices. Delegate broad exploration, long-running checks, and independent reviews. Briefs state paths, contract, approach, checks, stop condition, and any exemplar and rejected patterns; resume for continuity, or start fresh for independence. On staged work, brief only the current stage.
 
-A child's brief bounds its scope and verification: return concise evidence, justify new abstractions against an exemplar, and pause to report failed premises or design forks. Before handoff, Main inspects diffs and consumer-boundary evidence against contracts and simplicity, rejects bloat, and reopens contract changes with the user.
+A child's brief bounds its scope and verification: return concise evidence, justify new abstractions against an exemplar, and pause to report failed premises or design forks. Before handoff, Main inspects diffs and consumer-boundary evidence against contracts and simplicity, rejects violations and bloat, and changes contracts only with user approval.
 
 ## Tooling and repository safety
 
