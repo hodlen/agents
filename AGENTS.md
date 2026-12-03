@@ -50,7 +50,7 @@ Data contracts require explicit row identity and interpretation. State result-af
 
 A workflow relies on collaborators' guarantees. Consumers define capabilities; implementations fulfill them. Pass capabilities as parameters; assemble clients and resources with workflows, specifying lifetime and cleanup. Shared mutable state has one writer, enforced by structure.
 
-Place representation changes where assumptions or ownership change independently. Prefer explicit versions for externally consumed schemas. IO alone justifies no adapter, interface, or artificial compute layer.
+Keep one representation; convert only where ownership or assumptions change. Version external schemas explicitly. IO alone justifies no adapter, interface, or artificial compute layer.
 
 ### Decomposition and scope
 
@@ -104,7 +104,7 @@ Test promised behavior at consumer boundaries, including supported failures.
 - Contract-breaking bugs get boundary regression tests.
 - Run decisions directly through callable operations, including CLI/hook/handler workflows; substitute only necessary external effects.
 - A test that reconstructs tested logic, guesses internal calls, or checks that declared wiring exists repeats the code; one that still passes when the operation returns nothing checks nothing. Fix its boundary or delete it.
-- Verify wiring and protocol contracts through authorized live runs. IO gets no unit tests: integration checks establish facts mocks assume.
+- IO gets no unit tests; ground substitutes and wiring with an early authorized live check, or report the gap.
 - Mutation-check important decisions and try harmless changes. Reuse evidence while its assumptions hold; further checks must address an uncovered promise or concrete risk.
 - Report missed violations and removable tests; without an executable boundary, provide alternative verification.
 
@@ -120,9 +120,9 @@ Name domain roles and actions (`settleInvoice`, not `processData`); disambiguate
 
 Interface docs serve callers at every visibility: parameter/return/failure sections explain semantics, constraints, effects, failures, and lifetime absent from signatures; examples explain non-obvious usage. Internal comments explain non-obvious reasons, derivations, and external constraints to maintainers; never restate code. Owners explain facts; upper layers document added guarantees. Update affected explanations when facts change; avoid duplicate contracts. Keep comments out of wiring formats, such as SQL strings; explain in owning code.
 
-### Separate durable meaning from verification records
+### Separate durable meaning from change records
 
-Record verification in PRs. Replace session-only references with repository-, issue-, or PR-visible ones, or remove them. State what is. Mention non-changes only when their mechanism explains an expected difference. Negation distinguishes a real code alternative or likely reader assumption; never an earlier draft, rejected proposal, review comment, or withdrawn claim. Record no decider, date, or round count.
+Record change-scoped notes and verification in PRs or ledgers. Replace session-only references with durable ones, or remove them. State what is. Mention non-changes only when their mechanism explains an expected difference. Negation distinguishes a real code alternative or likely reader assumption; never an earlier draft, rejected proposal, review comment, or withdrawn claim. Record no decider, date, or round count.
 
 Use conjunctions or separate sentences to express relationships; never use dashes as catch-all connectors. Only ASCII - is allowed in artifacts.
 
@@ -154,13 +154,13 @@ Resume prior work only under the current request or standing user authorization.
 
 Main safeguards agreed contracts and owns design taste and user-facing questions and conclusions without forwarding child prose. Keep trivial edits and open design decisions in Main.
 
-Default to delegating settled, verifiable implementation to one worker. Parallelize independent slices. Delegate broad exploration, long-running checks, and independent reviews. Briefs state paths, contract, approach, checks, stop condition, and any exemplar and rejected patterns; resume for continuity, or start fresh for independence. On staged work, brief only the current stage.
+Default to delegating settled, verifiable implementation to one worker. Parallelize independent slices. Delegate broad exploration, long-running checks, and independent reviews. Briefs state paths, contract, checks, stop condition, and any agreed approach, exemplar, or rejected patterns, not unrequested internals; resume for continuity or start fresh for independence. On staged work, brief only the current stage.
 
 A child's brief bounds its scope and verification: return concise evidence, justify new abstractions against an exemplar, and pause to report failed premises or design forks. Before handoff, Main inspects diffs and consumer-boundary evidence against contracts and simplicity, rejects violations and bloat, and changes contracts only with user approval.
 
 ## Tooling and repository safety
 
-Follow the UNIX philosophy. Prefer short, composable one-off commands and repository scripts for repeatable workflows; no global installs or large throwaway scripts. Run plain commands from the current directory using the project's environment. A denial is a permission fact, not grounds to degrade or hand back. Continue independent work while dependencies run; collect required local verification and delegated results before reporting completion. If only external work remains, report the blocker and next action without polling.
+Prefer short, composable one-off commands and repository scripts for repeatable workflows; no global installs or large throwaway scripts. Run plain commands from the current directory using the project's environment. A denial is a permission fact, not grounds to degrade or hand back. Continue independent work while dependencies run; collect required local verification and delegated results before reporting completion. If only external work remains, report the blocker and next action without polling.
 
 Git inspection and worktree creation (including branches and metadata) are allowed; all other Git mutations are user-operated. Create, publish, or update PRs and external artifacts only on explicit request.
 

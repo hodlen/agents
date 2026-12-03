@@ -15,7 +15,7 @@ Before writing, name the reader and the three things they must leave with. Those
 2. **Headings and first sentences are claims.** Write "Windows are half-open", not "Time handling". The first sentences alone must carry every conclusion; later sentences support them.
 3. **State the default, then the exception.** Give the default without qualifiers and put each exception on its own line. Drop "where relevant", "as appropriate", "applicable", "intended", and "when needed"; if a rule applies only sometimes, say when, once.
 4. **Show instead of explaining.** One concrete value, command, or case replaces a paragraph of abstraction; an example earns its place when it separates cases the reader could confuse. Compare options in a table, put commands in code blocks, and define a term in one line.
-5. **Delete what changes nothing.** For each sentence, ask whether any of the document's readers would act differently without it; if none would, delete it. Judge a skill or reference by all the tasks it serves, not one. This removes restated principles, provenance such as "added by install.py", and the history of the text.
+5. **Delete what changes nothing.** For each sentence, ask whether any of the document's readers would act differently without it; if none would, delete it. Judge a skill or reference by all the tasks it serves, not one. This removes restated principles, one-off deploy, migration, or incident steps from committed docs, provenance such as "added by install.py", and the history of the text.
 6. **Say it once, at its owner.** Point to the rule instead of restating it.
 
 ## Shapes
@@ -27,7 +27,7 @@ Before writing, name the reader and the three things they must leave with. Those
 | Spec | Contract index: promises, invariants, non-goals | Pitfalls, domain definitions, decisions with reasons |
 | Skill or prompt | When it applies, then imperative steps or checks | Exceptions, judgment calls, references |
 | Commit | Subject: the change, imperative | Why, what changed, how it was verified |
-| PR | Problem, change, evidence: one line each | Risks, follow-ups, where to start reviewing |
+| PR | Problem, change, evidence: one line each | Rollout/migration steps, risks, follow-ups, review entry |
 
 ## Before and after
 
