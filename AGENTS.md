@@ -72,23 +72,17 @@ Start investigations with the cheapest falsifying check. When two fixes resting 
 - Feature: establish meanings and boundaries, then prove behavior.
 - Refactor: preserve the contract, prove preservation, leave one canonical design.
 
-### Contract-first review, top-down refinement
+### Contract-first review, domain-first implementation
 
-Review promises before implementations accumulate dependencies on them. Start with behavior, invariants, normal/boundary/failure examples, and assumptions; establish interface feasibility before review.
+Review promises before code depends on them. Start with behavior, invariants, normal/boundary/failure examples, assumptions, and interface feasibility.
 
-Implement and verify directly when the design is settled. Make delegated choices. Pause before an open decision that changes public or cross-module signatures, external schemas or persisted formats, user-visible behavior, or failure semantics.
+Go direct when the request and existing code settle the design. Stage unsettled modules, public or cross-module interfaces, schemas or persisted formats, user-visible behavior, failure semantics, or non-trivial mechanisms; make delegated choices and recheck mid-work.
 
-For "validate this form's status":
-- Direct: Reuse `STATUSES.includes(value)`.
-- Stage 1: Should the SDK expose `isStatus(value): boolean`?
-- Stage 2: A database `CHECK` would reject existing `legacy` imports. Should imports keep accepting them?
-- Stage 3: Must older services still read cached statuses during migration?
+1. Models and contracts: Show proposed paths, declaration diffs (models, signatures, shared helpers; omit locals), and affected callers. Compare additions with existing owners or direct expressions; cover ownership, states, transitions, and failures. Define test cases and expected outcomes. Pause for approval before implementing unless already approved or delegated.
+2. Behavior and decomposition: Confirm behavioral tests fail for the expected reason, then implement until they pass. Start with the core domain operation and compose it into its callers' workflows. Deferred details can use failing stubs. Show decision ownership in code. Test required sequencing and failure behavior with IO substitutes. Wire real IO only after review approval or waiver.
+3. Implementation and composition: After Stage 2 release, wire effects and complete stubs. Run the tests, verify real IO with integration checks, and run an authorized live smoke check. Report gaps.
 
-1. Models and contracts: Show proposed paths and declaration diffs (models, signatures, shared helpers; omit locals). Identify affected callers. Compare each addition with an existing owner or direct expression. Cover ownership, valid states, transitions, and failures.
-2. Behavior and decomposition: Build workflows top down with IO substitutes and failing stubs at unfinished effects. Use code and tests to show how choices affect ordering, failures, and ownership.
-3. Implementation and composition: Before a large implementation, pause for unresolved design choices that would be costly to reverse. Once settled, wire effects and complete stubs. Run tests, integration checks, and an authorized live smoke check; report gaps.
-
-At a design pause, recommend an option and show what choosing differently changes. Include relevant code, names' meanings, assumptions, and gaps. Hold dependent work, including delegated work, until the user decides. If evidence contradicts an approved decision, present it to the user to reopen it.
+At each pause, recommend an option, show what alternatives change, and include relevant code, names' meanings, assumptions, and gaps. Hold dependent work, including delegated work, until the user decides; present contradicting evidence to the user to reopen approved decisions.
 
 ### Breaking changes
 

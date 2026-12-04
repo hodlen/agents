@@ -23,7 +23,7 @@ dryer                                                                          #
 - Reports in `.metrics/` describe the code they ran on. Rerun after edits, and keep in the task directory only what resumption or acceptance needs.
 - CRAP above 10 asks whether a promised behavior lacks a test or one function mixes decisions; never split, extract, or add tests only to move the score. Case dispatch can stay, with its reason. A dryer pair involving the target feeds Reuse and the third-occurrence rule.
 
-Use one fresh reviewer for all four angles. Without agents, cover all four angles yourself. Split across agents only when the diff exceeds about 300 changed lines and spans independent modules. Give the reviewer the diff, authorized scope, explicit constraints, accepted decisions and their reasons, and ledger paths with applicable agreements (see `Agent ledgers`) if present. Verify conclusions independently. Review user edits, including deletions, as the current design. Each finding names the file, line, issue, concrete cost, and existing or simpler alternative. Before reporting no simplification, challenge every added abstraction, helper, and cross-package edit against existing shared facilities and direct inline code.
+Use one fresh reviewer for all four angles. Without agents, cover all four angles yourself. Split across agents only when the diff exceeds about 300 changed lines and spans independent modules. Give the reviewer the diff, authorized scope, explicit constraints, accepted decisions and their reasons, and ledger paths with applicable agreements (see `Agent ledgers`) if present. Verify conclusions independently. Review user edits, including deletions, as the current design. Each finding names the file, line, issue, concrete cost, and existing or simpler alternative.
 
 ### Reuse
 
@@ -31,11 +31,20 @@ Find reimplemented behavior in adjacent and shared modules; name the facility to
 
 ### Simplification
 
-Find redundant state, duplicate logic, deep nesting, dead code, and unnecessarily broad visibility. Judge simplification by total production-path cost, including conversions, validation, and caller effort; preserve contracted capabilities.
+Find redundant state, duplicate logic, deep nesting, dead code, and unnecessarily broad visibility. Judge simplification by total production-path cost, including conversions, validation, and caller effort; preserve contracted capabilities. Leave already clear code alone; do not trade readability just to eliminate local helpers or intermediate steps.
+
+**Audit changed symbols and boundaries.** When the diff adds or reshapes wrappers, types, interfaces, non-local helpers, cross-package edits, or test groups, Phase 1 includes a one-line-per-item table for changed items only:
+
+| Symbol or edit | Keep, inline, reuse, or delete? | Why this separate symbol or edit is needed (not just its behavior) |
+| --- | --- | --- |
+
+Inline or delete anything that cannot justify its separate existence; keep a single-use helper only when it stays local and clarifies domain meaning.
+
+**Build a clean-room implementation when the cleanup hook or user requests one.** With agents available, run one independent worker in parallel with Phase 1. Give it the contract for the uncommitted work in scope, consumer boundary, authorized stage, stop condition, and access to committed shared facilities. Withhold the uncommitted diff and implementation. Have it implement the simplest direct alternative in scratch. Compare both implementations and verify promised behavior before adopting any simplification.
 
 ### Efficiency
 
-Find repeated computation or IO, sequential independent operations, blocking startup or hot-path work, and closures retaining unnecessary long-lived state.
+Find repeated computation or IO, sequential independent operations, blocking startup or hot-path work, and closures retaining unnecessary long-lived state. Optimize real bottlenecks; do not trade clarity for negligible speedups.
 
 ### Altitude
 
@@ -43,4 +52,4 @@ Find special cases whose invariant belongs in a shared mechanism; keep the fix a
 
 ## Phase 2: Apply the fixes
 
-Deduplicate findings by mechanism and apply them directly; delegate to clean agents with non-overlapping scopes only under the same large-diff condition, then check the combined diff without reimplementing accepted fixes. Preserve intentional stubs and required review boundaries. Skip false positives and fixes that change behavior or exceed authorized scope; report skipped scope findings as follow-ups. Re-read before editing; review later user edits as new code. Report fixes and skips briefly.
+Deduplicate findings by mechanism and apply them directly; delegate to clean agents with non-overlapping scopes only when the diff exceeds about 300 changed lines and spans independent modules, then check the combined diff without reimplementing accepted fixes. Preserve intentional stubs and required review boundaries. Skip false positives and fixes that change behavior or exceed authorized scope; report skipped scope findings as follow-ups. Re-read before editing; review later user edits as new code. Report fixes and skips briefly.
