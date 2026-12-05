@@ -320,6 +320,9 @@ doc-claim.open[data-l="1"] > .pl-row, doc-claim.open[data-l="2"] > .pl-row { box
 .pl-num { font: 550 12px/1 var(--mono); color: var(--ink-3); min-width: 1.6em; }
 doc-claim[data-l="1"] > .pl-row > .pl-num { font-size: 14px; } doc-claim[data-l="2"] > .pl-row > .pl-num { min-width: 2.2em; }
 p.pl-claim { margin: 0; min-width: 0; text-wrap: pretty; font: 430 13px/1.4 var(--mono); color: var(--ink-2); } p.pl-claim b { color: var(--ink); font-weight: 550; }
+.pl-claim::after { display: inline-block; margin-inline-start: .5em; padding: 2px 6px; border-radius: 99px; font: 550 12px/1 var(--sans); color: var(--ink); background: var(--amber-soft); }
+doc-claim[revised] > .pl-row > .pl-claim::after { content: "Revised"; }
+doc-claim:not([revised]):has(doc-claim[revised]) > .pl-row > .pl-claim::after { content: "Revised below"; }
 doc-claim[data-l="1"] > .pl-row > .pl-claim { font: 600 16px/1.4 var(--sans); color: var(--ink); }
 doc-claim[data-l="2"] > .pl-row > .pl-claim { font: 550 14px/1.4 var(--sans); color: var(--ink); }
 doc-claim[aux] > .pl-row > .pl-claim { color: var(--ink-2); }

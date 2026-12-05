@@ -200,8 +200,10 @@ The review command warns about some STE errors: common unapproved words, contrac
 
 The response includes decisions, schema edits, struck calls, and comments. An unopened decision marked `_(not opened; default kept)_` is unconfirmed. Apply feedback within the proposed scope. Treat free text as feedback and confirm new requests in chat. For work with a contract ledger, record the agreed behaviors, decisions, and scope there before building.
 
-**Revise the same `plan.html` across turns.** Start from the last reviewed page. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. Carry confirmed choices forward as settled.
+**Revise the same `plan.html` across turns.** Start from the last page you shared. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. Carry confirmed choices forward as settled.
 
-For example, if the reader picks alphabetical order in the plan above, move *Train times* above *Trip checklist* in the mock and update the sort rule and SQL to match. The search scope stays in place. Share the revised page with the same review command when another decision needs the reader.
+**Mark only this revision.** Leave the first version unmarked. For each new version, replace the old marks. Use `<doc-claim revised>` for a new claim or one whose own text, exhibit, or decision changed. If you remove a subsection, mark its nearest remaining parent claim. The tree labels unchanged ancestors for you. Keep the marks if you share the same version again.
+
+For example, if the reader picks alphabetical order, move *Train times* above *Trip checklist* in the mock. Update the sort rule and SQL to match. Mark both the mock's claim and the sort rule's claim. Leave the search scope unmarked. Share the revised page with the same review command when another decision needs the reader.
 
 For an offline file or an explicitly requested hosted artifact, see the [pack command](references/blocks.md#packmjs).
