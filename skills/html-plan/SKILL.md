@@ -11,7 +11,7 @@ metadata:
 Plan this: $ARGUMENTS
 
 1. **Write `plan.html`.** Start with the source material and the annotated example below. Look up a block only when you need syntax the example does not show.
-2. **Serve the page.** Run the command below in a background tool session. It checks and bundles your HTML, then prints the URL once the page is ready. Share that URL and leave the session running. Reserve browser or HTTP checks for a requested inspection or a reported problem.
+2. **Serve the page.** Run the command below in a background tool session. It checks and bundles your HTML, then prints the URL once the page is ready. Share that URL and leave the session running. Reserve browser, HTTP, or `runtime/` source inspection for a requested check or a reported failure.
 
    ```sh
    node "$HOME/.agents/skills/html-plan/runtime/review.mjs" plan.html

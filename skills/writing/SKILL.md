@@ -52,4 +52,4 @@ The action in the first sentence, not a topic or a slogan:
 
 ## One-minute test
 
-Give a fresh reviewer only the skim path, the reader, and the reader's top three questions. It answers from that text alone and marks each answer full, partial, or missing. Then it reads the full text and lists sentences that fail rule 5 for every reader of the document. Revise until all three answers are full and the list is empty.
+Test with the skim path, the reader, and the reader's top three questions: answer from the skim path alone (marking each full, partial, or missing), then read the full text and list sentences that fail rule 5 for every reader. Revise until all three answers are full and the list is empty. Use a fresh reviewer for standalone docs, specs, or major rewrites; apply the same test directly for docstrings and small edits.

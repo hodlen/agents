@@ -17,7 +17,7 @@ Report material defects, excluding style preferences. Target resolution as in `/
 
 ## Phase 2: Verify
 
-Deduplicate defects by mechanism, then use one fresh verifier for the remaining candidates. Split substantial, independently reviewable scopes when useful; without agents, re-derive each candidate from code. Verify adversarially and classify as CONFIRMED, PLAUSIBLE, or REFUTED; drop REFUTED.
+Deduplicate defects by mechanism and verify each candidate adversarially in the same reviewer pass (derive from code or run a minimal reproduction). Classify remaining findings as CONFIRMED, PLAUSIBLE, or REFUTED; drop REFUTED. Spawn a separate verifier only when a candidate requires deep investigation across an unrelated subsystem.
 
 ## Phase 3: Report
 

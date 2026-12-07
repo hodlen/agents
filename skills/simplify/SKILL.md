@@ -11,6 +11,8 @@ Target: the argument if given, else `git diff @{upstream}...HEAD` plus `git diff
 
 ## Phase 1: Review (4 angles)
 
+Before refactoring, separate agreed contracts from inherited implementation or test assumptions: flag guards, fallbacks, or legacy behaviors not backed by a contract or observed production case, and ask the user whether to keep, turn into a precondition, or remove them rather than preserving unverified behavior by default.
+
 Run both tools from the worktree root, then give their reports to the reviewer.
 
 ```sh
@@ -20,10 +22,10 @@ dryer                                                                          #
 
 - `<ref>` is the ref target, else `@{upstream}`, else `main`. Pass path targets as paths instead of `--changed-since`.
 - If every function shows 0% coverage, fix the coverage command or record the gap; a zero exit does not prove coverage, and the command may have written where crapper does not read (`crapper --help`). A missing tool is a gap too.
-- Reports in `.metrics/` describe the code they ran on. Rerun after edits, and keep in the task directory only what resumption or acceptance needs.
-- CRAP above 10 asks whether a promised behavior lacks a test or one function mixes decisions; never split, extract, or add tests only to move the score. Case dispatch can stay, with its reason. A dryer pair involving the target feeds Reuse and the third-occurrence rule.
+- Reports in `.metrics/` describe the code they ran on. Rerun after edits, and keep in the ledger, if any, only what resumption or acceptance needs.
+- CRAP above 10 asks whether a promised behavior lacks a test or one function mixes decisions; never split, extract, or add tests only to move the score. Case dispatch can stay, with its reason. Evaluate dryer pairs involving the target under Reuse and the extraction rule in `Locate the owner`.
 
-Use one fresh reviewer for all four angles. Without agents, cover all four angles yourself. Split across agents only when the diff exceeds about 300 changed lines and spans independent modules. Give the reviewer the diff, authorized scope, explicit constraints, accepted decisions and their reasons, and ledger paths with applicable agreements (see `Agent ledgers`) if present. Verify conclusions independently. Review user edits, including deletions, as the current design. Each finding names the file, line, issue, concrete cost, and existing or simpler alternative.
+Use one fresh reviewer for all four angles. Without agents, cover all four angles yourself. Split across agents only when the diff exceeds about 300 changed lines and spans independent modules. Give the reviewer the diff, authorized scope, explicit constraints, accepted decisions and their reasons, and ledger paths with applicable agreements (see `Agent ledgers`) if present. Check each finding before applying it. Review user edits, including deletions, as the current design. Each finding names the file, line, issue, concrete cost, and existing or simpler alternative.
 
 ### Reuse
 
@@ -40,7 +42,7 @@ Find redundant state, duplicate logic, deep nesting, dead code, and unnecessaril
 
 Inline or delete anything that cannot justify its separate existence; keep a single-use helper only when it stays local and clarifies domain meaning.
 
-**Build a clean-room implementation when the cleanup hook or user requests one.** With agents available, run one independent worker in parallel with Phase 1. Give it the contract for the uncommitted work in scope, consumer boundary, authorized stage, stop condition, and access to committed shared facilities. Withhold the uncommitted diff and implementation. Have it implement the simplest direct alternative in scratch. Compare both implementations and verify promised behavior before adopting any simplification.
+**Build a clean-room implementation when the cleanup hook or user requests one.** With agents available, run one independent worker in parallel with Phase 1. Give it the agreed contract for the uncommitted work in scope, consumer boundary, authorized stage, stop condition, and access to committed shared facilities. Withhold the uncommitted implementation, diff, and unconfirmed assumptions so the clean-room alternative reflects the contract rather than inherited habits. Have it implement the simplest direct alternative in scratch holding an export of `HEAD` (`git archive HEAD | tar -x -C <scratch>`), so it sees committed facilities but not the uncommitted work. Compare both implementations and verify promised behavior before adopting any simplification.
 
 ### Efficiency
 
