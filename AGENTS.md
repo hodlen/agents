@@ -28,9 +28,9 @@ Confirm apparently false premises before acting. Start investigations with the c
 
 Fulfill each promise through its existing owner, and establish necessary capabilities before choosing architecture. Before writing a mechanism, inspect the closest analogue, sibling and shared modules, the standard library, and installed frameworks. Name the owning facility, or the search that found none; hand-writing the job of a facility already read or imported is a defect. Replacing established tools requires agreement. Fix invariants at their owning layer.
 
-Organize code by domain. Consumers define capabilities and implementations fulfill them. Pass capabilities as parameters; assemble clients and resources with workflows, specifying lifetime and cleanup. Shared mutable state has one writer, enforced by structure. Keep one representation and convert only where ownership or assumptions change. Version external schemas explicitly. IO alone justifies no adapter, interface, or compute layer.
+Organize code by domain. Consumers define capabilities and implementations fulfill them. Pass capabilities as parameters, a plain callable when one operation suffices; assemble clients and resources with workflows, specifying lifetime and cleanup. Shared mutable state has one writer, enforced by structure. Keep one representation and convert only where ownership or assumptions change. Version external schemas explicitly. IO alone justifies no layer beyond such a parameter.
 
-Give each definition the narrowest scope its readers need. Keep constants local and single-consumer helpers as closures inside their consumer. Extract shared logic only when a second non-test consumer needs it. Module scope needs the same, or a demonstrated lifetime or identity requirement. Anticipated reuse, incidental callers, and references manufactured through tests or re-exports do not count. Delete definitions with no actual or promised use, and move a shared definition back to its sole remaining consumer when it no longer needs wider scope. Expose only required cross-module contracts or planned APIs; re-export only to clarify a public boundary.
+Give each definition the narrowest scope its readers need. Keep constants local and single-consumer helpers as closures inside their consumer. Extract shared logic only when a second non-test consumer needs it. Module scope needs the same, a distinct domain rule or transition, or a demonstrated lifetime or identity requirement. Anticipated reuse, incidental callers, and references manufactured through tests or re-exports do not count. Delete definitions with no actual or promised use, and move a shared definition back to its sole remaining consumer when it no longer needs wider scope. Expose only required cross-module contracts or planned APIs; re-export only to clarify a public boundary.
 
 Judge complexity, duplication, and mutation scores against the contract. A score alone cannot justify splitting code, extracting logic, or adding tests.
 
@@ -38,7 +38,7 @@ Judge complexity, duplication, and mutation scores against the contract. A score
 
 Use domain modeling and functional composition by default. Types and schemas define domain meanings and valid states; functions express operations and complete outcomes. Prefer immutable domain values without mandatory wrappers; every parameter serves the contract. Smart constructors establish trusted values once with existing validation tools, without workflow decisions or IO. Confine unchecked values to boundaries, and resolve mismatches without weakening types or validation.
 
-Express decisions as pure transformations with explicit branching; workflows compose operations and effects. A distinct rule or transition can justify its own operation. Queries may perform IO when their result-affecting dependencies are explicit and their contract reproducible.
+Express decisions as pure transformations with explicit branching; workflows compose operations and effects. Queries may perform IO when their result-affecting dependencies are explicit and their contract reproducible.
 
 Distinguish promised failures from broken guarantees. Return expected domain failures and degraded outcomes in idiomatic shapes; raise for unexpected failures, infrastructure errors, and framework-required paths. Catch specific exceptions only for concrete recovery or contextual re-raising. Fail loudly on programmer errors and broken invariants: reject an impossible state with one assertion, and do not revalidate established guarantees or model states with no instance. Speculative guards, fallbacks, and recovery need user agreement, because unreachable paths hide broken invariants. Effects that may be retried or interrupted end in the same state.
 
@@ -48,7 +48,7 @@ Data contracts need explicit row identity and interpretation. State result-affec
 
 Test promised behavior at consumer boundaries, including supported failures. Each test's name or comment states the plausible violation it rejects. Give each decision a positive and a negative example with independently derived expectations. For non-trivial behavior changes, draft the tests before implementation and see each fail for the expected reason; a refactor's tests pass before and after.
 
-- Exercise decisions through their callable operation, including CLI, hook, and handler workflows. Substitute only necessary external effects. Verify assumptions about external data and behavior, including each substitute, with an early, authorized read-only live check. Skip IO unit tests.
+- Test decisions as pure functions on values, not through CLI, hook, or handler wrappers. Test a workflow through its operation with fakes passed as its effect parameters; never patch names a module imports, and ask first when adding effect parameters exceeds scope. Code that only wires effects gets integration checks or live smoke, not unit tests. Verify assumptions about external data and behavior, including each fake, with an early, authorized read-only live check.
 - Assert observable behavior. A test that mirrors the logic, guesses internal calls, checks only declared wiring, or passes when the operation does nothing needs a better boundary; fix or delete it.
 - At the completion stage, mutation-check important decisions and try harmless changes the tests should tolerate. Reuse evidence while its assumptions hold; add checks only for an uncovered promise or concrete risk.
 - Report missed violations, removable tests, and unavailable live checks. Provide alternative verification where no executable boundary exists.
@@ -73,7 +73,7 @@ For breaking changes, resolve compatibility from the request and repository, and
 
 Code is the primary executable spec. Name domain roles and actions, give mechanism names their domain meaning, and disambiguate overloaded terms such as financial and asynchronous futures. Express invariants in types and rules in pure logic.
 
-Load `writing` before durable prose for domain experts and engineers. Give readers enough in the opening to stop there, then order by frequency of use. Put the default first; prefer one example to a paragraph. Prefer GFM, conjunctions or separate sentences for relationships, and ASCII hyphens for dashes.
+Load `writing` before durable prose for domain experts and engineers.
 
 Document each accepted outcome, decision, assumption, and current gap once, at its owner, following repository conventions; link specs from the owning code. Open each spec with a one-minute contract index, then non-trivial pitfalls and missing domain definitions. Use exact public identifiers. When a fact changes, replace superseded claims and update affected explanations.
 

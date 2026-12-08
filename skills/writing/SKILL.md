@@ -17,6 +17,7 @@ Before writing, name the reader and the three things they must leave with. Those
 4. **Show instead of explaining.** One concrete value, command, or case replaces a paragraph of abstraction; an example earns its place when it separates cases the reader could confuse. Compare options in a table, put commands in code blocks, and define a term in one line.
 5. **Delete what changes nothing.** For each sentence, ask whether any of the document's readers would act differently without it; if none would, delete it. Judge a skill or reference by all the tasks it serves, not one. This removes restated principles, one-off deploy, migration, or incident steps from committed docs, provenance such as "added by install.py", and the history of the text.
 6. **Say it once, at its owner.** Point to the rule instead of restating it.
+7. **Format plainly.** Use GFM, express relationships with conjunctions or separate sentences, and use only ASCII hyphens for dashes.
 
 ## Shapes
 
