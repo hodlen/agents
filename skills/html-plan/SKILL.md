@@ -1,6 +1,6 @@
 ---
 name: html-plan
-description: Write an implementation plan as an interactive local page. Show each proposed behavior with an exhibit, put decisions beside the claims they change, and share a review URL. Use for /html-plan or a requested implementation plan, RFC, or design for a multi-file change.
+description: Write an implementation plan or stage review as an interactive local page. State each promise with the exhibit that proves it, put decisions beside the claims they change, and share a review URL where the reader approves or sends feedback. Use for /html-plan or a requested implementation plan, RFC, design, or stage review for a multi-file change.
 license: Apache-2.0
 metadata:
   upstream: https://github.com/anthropics/claude-plugins-community/tree/06ec7b6a0a82bdc4bec44bd82d4368c42f20d7c1/html-plan/skills/html-plan
@@ -10,6 +10,8 @@ metadata:
 
 Plan this: $ARGUMENTS
 
+A plan page is a proposal and a conversation, not a permission. It shows what consumers will rely on, who keeps each promise, and which choices are open. The reader answers each choice, then approves the page or sends feedback.
+
 1. **Write `plan.html`.** Start with the source material and the annotated example below. Look up a block only when you need syntax the example does not show.
 2. **Serve the page.** Run the command below in a background tool session. It checks and bundles your HTML, then prints the URL once the page is ready. Share that URL and leave the session running. Reserve browser, HTTP, or `runtime/` source inspection for a requested check or a reported failure.
 
@@ -17,7 +19,7 @@ Plan this: $ARGUMENTS
    node "$HOME/.agents/skills/html-plan/runtime/review.mjs" plan.html
    ```
 
-3. **Get the response from the same session.** On **User Response**, the command saves a new Markdown file beside the plan, prints its absolute path and the reader's response, then exits. Honor requested review stops. While a user decision is open, hold work that depends on it.
+3. **Get the response from the same session.** On **User Response**, the command saves a new Markdown file beside the plan, prints its absolute path and the reader's response, then exits. Read it as [the response section](#use-the-readers-response) says: until the reader approves, hold the work the page covers.
 
 **When the page cites files**, start the command in the source directory (the project root or the folder containing the contract). Pass the full path to `plan.html` if you wrote it elsewhere. For example, with a ledger as your working directory, `src="CONTRACT.md"` reads that ledger's contract.
 
@@ -25,23 +27,31 @@ In Codex, use `exec_command` with `tty=true` and `yield_time_ms=1000`. With rest
 
 ## The tree
 
-Each level answers one question. The question picks the exhibit. The top level has room for five behaviour claims, plus the shared and scope claims at the end.
+Each level answers one question, and the question picks the exhibit. Promises come before mechanisms, and mechanisms before lines, so the reader judges what consumers get before how it is built. The top level has room for five promises, plus the shared and scope claims at the end.
 
 | Level | Answers | The claim is | Exhibit |
 |---|---|---|---|
 | `h1` | What is this? | a title: the change and the place, 3 to 7 words | none |
 | `details.thread` | Why? | — | the user's own words, as closed quotes |
-| 1 | What can someone now do or see? | a behaviour | `doc-mock`; `doc-machine` if it has a lifecycle |
-| 2 | How does that work? | one entrypoint, rule or record | `doc-calls`, `doc-schema`, or short `doc-code` |
+| `doc-approves` | What does Approve allow? | — | the work an approval starts and where you stop, from this conversation |
+| 1 | What can a consumer rely on? | a promise to a user, caller, or operator, including what they get when it fails | the consumer's view: `doc-mock` for a screen, `doc-machine` for a lifecycle, `doc-code` for a call or a test sketch, `doc-schema` for data |
+| 2 | Who keeps it, and how? | the owner: one entrypoint, rule, or record | `doc-calls`, `doc-schema`, a signature, or a test sketch |
 | 3 (optional) | Which lines change? | `file:line` | `doc-code diff` or a new declaration |
 
-1. **Read first.** Find the entrypoints, records and screens the change touches. Note exact paths, lines and the user's words.
-2. **Write the level-1 claims** and read them aloud. Fix them before anything else.
-3. **Put each edit under its behavior.** Show the proposed `doc-code diff` or `doc-schema diff`. Mark new paths and put each public or shared declaration on its own line for comments. Save the page with the project docs or in the task ledger.
+1. **Read first.** Find the consumers, entrypoints, records, and existing owners the change touches. Note exact paths, lines, and the user's words.
+2. **Write the level-1 promises** and read them aloud. Fix them before anything else. A failure the consumer can see is a promise of its own.
+3. **Prove a rule with examples.** When a promise or owner claim is a rule, its exhibit is a test sketch in the project's test language: a normal, a boundary, and a failure case.
+4. **Name the owner at level 2.** Prefer an existing owner. For a new one, the claim says why no existing owner fits.
+5. **Put each edit under the claim it serves.** Show the proposed `doc-code diff` or `doc-schema diff`. Mark new paths and put each public or shared declaration on its own line for comments.
+6. **Flag what you did not check.** Put an assumption the plan relies on as a `<doc-note tone="risk">` under the claim that needs it, with the check that will settle it.
+
+**Say what Approve allows.** Write `<doc-approves>` from this conversation, in at most two short items: the work an approval starts, and where you stop and come back. If the project has review stops, end at the next one; if not, name what you will deliver and stop there. Never let it cover more than the reader asked for. Rewrite it in each revision for what an approval would start then.
+
+Keep the page and its responses with the task's working files, such as its ledger, not with the project docs: the page records a proposal, not current behavior.
 
 For an interface review, name the interface and callers that need edits in the closed tree. Title the call tree with its option and show only changed callers and calls (`~`, `+`, `-`). Point each caller row at the invocation in its body. Open its before/after diff on that row. Link the callee to the declaration diff. Omit the tree when no caller needs an edit. Before a large change, show which modules each option touches and whether the existing owner can do the work.
 
-When presenting an existing contract, distinguish what it records as built, proposed, or still unknown. Ask only about choices the contract leaves open. If all choices are settled, the reader can still comment and press **Respond**. Use a short source excerpt as the exhibit, for example `<doc-code src="CONTRACT.md" lines="18-20" lang="md" wrap></doc-code>`.
+A stage review presents an existing contract or the work done against it. Distinguish what is built, proposed, or still unknown, and ask only about choices the contract leaves open. Use a short source excerpt as the exhibit, for example `<doc-code src="CONTRACT.md" lines="18-20" lang="md" wrap></doc-code>`.
 
 ## Adapt this complete page
 
@@ -63,6 +73,10 @@ Replace the sample request, file counts, and exhibits with evidence for the actu
   <details class="thread"><summary>Why</summary> <!-- WHY: the user's own words; for a document quote, use via="doc" and where="CONTRACT.md:18" -->
     <doc-quote via="prompt" from="the user">Keep my pinned notes at the top. Limit how many I can pin.</doc-quote>
   </details>
+  <doc-approves> <!-- WHAT APPROVE ALLOWS: the work it starts and the stop; it comes back verbatim with the approval -->
+    <ul><li>I build the pin rule in <code>NoteStore</code> and the pinned list, with their tests.</li>
+      <li>Then I stop and show you the result before the pin button ships.</li></ul>
+  </doc-approves>
 </header>
 <main><doc-plan>
   <doc-claim> <!-- 1 · WHAT -->
@@ -73,7 +87,7 @@ Replace the sample request, file counts, and exhibits with evidence for the actu
     </template></doc-mock> <!-- then ONE exhibit -->
     <doc-ask id="pin-order"> <!-- a decision sits on the claim it changes, before child claims -->
       <p>Which pinned note comes first?</p>
-      <label><input type="radio" name="pin-order" value="newest" checked>Last note pinned</label>
+      <label><input type="radio" name="pin-order" value="newest" data-rec>Last note pinned</label>
       <label><input type="radio" name="pin-order" value="title">First title in alphabetical order</label>
     </doc-ask>
     <doc-claim> <!-- 1.1 · HOW -->
@@ -93,9 +107,18 @@ Replace the sample request, file counts, and exhibits with evidence for the actu
     </template></doc-mock>
     <doc-ask id="pin-limit">
       <p>How many notes can a user pin?</p>
-      <label><input type="radio" name="pin-limit" value="5" checked>5 notes</label>
+      <label><input type="radio" name="pin-limit" value="5" data-rec>5 notes</label>
       <label><input type="radio" name="pin-limit" value="10">10 notes</label>
     </doc-ask>
+    <doc-claim> <!-- 2.1 · WHO KEEPS IT: the owner, proved by a test sketch -->
+      <p><code>NoteStore.pin()</code> rejects a pin past the limit with <code>PinLimitReached</code>.</p>
+      <doc-code file="src/notes/store.test.ts" title="Test sketch (new)" lang="ts"><script type="text/plain">
+test("pins up to the limit", () => expect(storeWith(4).pin(note)).toEqual(ok()));
+test("rejects the pin past the limit", () => expect(storeWith(5).pin(note)).toEqual(err(PinLimitReached)));
+test("a repeated pin changes nothing", () => expect(storeWith(5, note).pin(note)).toEqual(ok()));
+      </script></doc-code>
+      <doc-note tone="risk">Not checked: two tabs can pin at the same time. A unique count in SQL will settle it.</doc-note>
+    </doc-claim>
   </doc-claim>
   <doc-claim aux="scope"><p>Search keeps its current sort order.</p></doc-claim>
 </doc-plan></main>
@@ -131,7 +154,7 @@ In this example the SDK can read the account time zone. Put these blocks in the 
   </script></doc-code></template>
 </doc-calls>
 <doc-ask id="zone"><p>Who sets the time zone for a local send time?</p>
-  <label><input type="radio" name="zone" value="account" checked>SDK reads the account setting. Both callers keep their calls.</label>
+  <label><input type="radio" name="zone" value="account" data-rec>SDK reads the account setting. Both callers keep their calls.</label>
   <label><input type="radio" name="zone" value="caller">Callers choose. The composer and CLI must each pass a zone.</label>
 </doc-ask>
 <doc-claim at="sdk/src/scheduled.ts:18">
@@ -145,21 +168,21 @@ In this example the SDK can read the account time zone. Put these blocks in the 
 
 ## Rules
 
-The review command checks 2, 3, 5, 7 and 11. The rest are yours to check.
+The review command checks 2, 3, 5, 6, 7 and 11. The rest are yours to check.
 
-1. **Split the top level by behaviour.** Never by file, layer or order of work. Behaviour is the one split the reader can judge without reading code.
+1. **Split the top level by promise.** Never by file, layer or order of work. A promise is the one split the reader can judge without reading code.
 2. **Every claim at levels 1 and 2 is a sentence that can be true or false.** “A user can hold 50 scheduled messages at most.” Not “Message limit”. About 12 words at most. A level-3 claim is only a place: `file:line · symbol`.
 3. **One exhibit per claim.** A second exhibit means a second claim.
 4. **The closed tree is the summary.** Read only the level-1 claims aloud. They must tell the whole change. So write no TL;DR, no sections and no steps list.
 5. **At most 5 children and 3 levels.**
-6. **A decision sits on the claim it changes**, after the exhibit and before any child claims. Ask only about open design choices the reader needs to make. Check the option you recommend and show what each option changes. If all choices are settled, use comments for requested feedback.
+6. **A decision sits on the claim it changes**, after the exhibit and before any child claims. Ask only about open design choices the reader needs to make. Mark the option you recommend with `data-rec` and show what each option changes; never pre-check one, so an unanswered choice stays visible. If all choices are settled, ask none: the reader approves the page or sends feedback.
 7. **End with `aux="shared"`**, for a record or part several claims use (skip it if there is none), **and `aux="scope"`**, for what is not changing.
-8. **Use real sources.** Cite the baseline path and line for a proposed edit. Use `src="path" lines="a-b"` for a presentation of existing code. Mark new code as a sketch in its title. Quote the user's words; do not reword them.
+8. **Use real sources.** Cite the baseline path and line for a proposed edit. Use `src="path" lines="a-b"` for a presentation of existing code. Mark new code and tests as a sketch in the title. Quote the user's words; do not reword them.
 9. **Schemas are text in the project's own language**: TypeScript, SQL, protobuf. Never a table or a made-up notation.
 10. **A state machine shows the screen for each state** when the state changes what the user sees. Place its states on a grid.
 11. **The page starts with a title.** The `h1` names the change and the place in 3 to 7 words: “Scheduling Sent Messages in PostBox”. It is not a sentence and not the goal. Put nothing above it: no “Plan · project” line. The level-1 claims tell what changes.
 
-For a change with no visible behaviour, such as a refactor, make level 1 the guarantees: “The API returns the same results.”, “Each store has one owner.”
+For a change with no visible behaviour, such as a refactor, the promises are guarantees: “The API returns the same results.”, “Each store has one owner.”
 
 ## Words
 
@@ -198,9 +221,13 @@ The review command warns about some STE errors: common unapproved words, contrac
 
 ## Use the reader's response
 
-The response includes decisions, schema edits, struck calls, and comments. An unopened decision marked `_(not opened; default kept)_` is unconfirmed. Apply feedback within the proposed scope. Treat free text as feedback and confirm new requests in chat. For work with a contract ledger, record the agreed behaviors, decisions, and scope there before building.
+The response starts with a verdict. **Approved** means: do what its `## Approved scope` says, with the reader's answers, and stop where it says. That section is your `doc-approves` text, returned word for word, so the reader approved exactly what they read. The reader can approve only when every choice is answered and nothing is edited or struck, so an approval never hides an open decision. Work past the stop needs a new page or an approval in chat. Comments sent with an approval are notes; one that adds to the scope needs a confirmation in chat.
 
-**Revise the same `plan.html` across turns.** Start from the last page you shared. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. Carry confirmed choices forward as settled.
+**Not approved** means feedback. Apply edits and strikes, answer the comments, and confirm new requests in chat before you take them into scope. Revise the page and share it again, or ask in chat if nothing on the page changes. The reader can also approve or waive the stop in chat.
+
+An answered choice is the reader's decision even in feedback. If the work has a contract ledger, record there what the reader answered or approved, and cite the response file. A recommendation the reader did not choose and a comment's suggestion are not agreements.
+
+**Revise the same `plan.html` across turns.** Start from the last page you shared. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. The review command keeps the reader's choices in `plan.answers.json` beside the plan and restores them in the next round. The control `name` is the question's key and the option `value` is the answer's key: add options and reword labels freely, but give a new meaning a new key and never reuse an old one. An answered question never becomes unanswered. If you drop the option the reader chose, the page keeps it as their earlier choice and the response flags it, so settle that conflict with the reader. `data-rec` is only your recommendation; moving it never changes an answer.
 
 **Mark only this revision.** Leave the first version unmarked. For each new version, replace the old marks. Use `<doc-claim revised>` for a new claim or one whose own text, exhibit, or decision changed. If you remove a subsection, mark its nearest remaining parent claim. The tree labels unchanged ancestors for you. Keep the marks if you share the same version again.
 

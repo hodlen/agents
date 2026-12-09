@@ -18,6 +18,16 @@ try {
   const input = resolve(positionals[0]);
   const output = values.out === undefined ? undefined : resolve(values.out);
   if (input === output) throw new Error('The response output must differ from the plan input.');
+  // The reader's choices, by control name, carried from round to round of this plan.
+  const answersPath = input.replace(/(?:\.packed)?\.html?$/i, '') + '.answers.json';
+  const sameFile = (a, b) => {
+    if (a === b) return true;
+    const [x, y] = [a, b].map(path => statSync(path, { throwIfNoEntry: false }));
+    return Boolean(x && y && x.dev === y.dev && x.ino === y.ino);
+  };
+  if (output !== undefined && sameFile(output, answersPath)) {
+    throw new Error(`The response output must differ from ${answersPath}, which keeps the reader's choices.`);
+  }
   let html = readFileSync(input, 'utf8');
   if (!/<html\b[^>]*\bdata-htmlplan-packed\b/i.test(html)) {
     const staging = mkdtempSync(join(tmpdir(), 'html-plan-'));
@@ -33,6 +43,30 @@ try {
       rmSync(staging, { recursive: true, force: true });
     }
   }
+
+  const readCarried = () => {
+    try {
+      const value = JSON.parse(readFileSync(answersPath, 'utf8'));
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      if (error.code !== 'ENOENT') console.error(`Ignoring ${answersPath}: ${error.message}`);
+      return {};
+    }
+  };
+  // An answer is { value, label }: value is the option's stable key, label how the reader saw it.
+  const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+  const asChoice = entry => {
+    const { value, label } = entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : { value: entry };
+    if (!(typeof value === 'string' || typeof value === 'boolean' || strings(value))) return undefined;
+    return typeof label === 'string' || strings(label) ? { value, label } : { value };
+  };
+  const saveAnswers = answers => {
+    if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return;
+    const kept = Object.fromEntries(Object.entries(answers).map(([name, entry]) => [name, asChoice(entry)]).filter(([, choice]) => choice));
+    if (!Object.keys(kept).length) return;
+    writeFileSync(answersPath, JSON.stringify({ ...readCarried(), ...kept }, null, 2) + '\n', 'utf8');
+    console.error(`Saved choices to ${answersPath}`);
+  };
 
   const saveResponse = markdown => {
     if (output !== undefined) {
@@ -62,7 +96,9 @@ try {
 
   const pagePath = `/${randomBytes(16).toString('hex')}/`;
   const responsePath = `${pagePath}response`;
-  const meta = `<meta name="htmlplan-response" content="${responsePath}">`;
+  const carried = readCarried();
+  const meta = `<meta name="htmlplan-response" content="${responsePath}">`
+    + (Object.keys(carried).length ? `\n<script type="application/json" id="htmlplan-answers">${JSON.stringify(carried).replace(/</g, '\\u003c')}</script>` : '');
   const head = /<head\b[^>]*>/i.test(html) ? /<head\b[^>]*>/i : /<html\b[^>]*>/i;
   const page = html.replace(head, match => `${match}\n${meta}`);
   let origin, claimed = false;
@@ -99,8 +135,17 @@ try {
 
     let accepted = false;
     try {
-      const markdown = await text(request);
-      if (!markdown.trim()) {
+      const body = await text(request);
+      let markdown = body, answers;
+      if (/^application\/json\b/i.test(request.headers['content-type'] || '')) {
+        try {
+          ({ markdown, answers } = JSON.parse(body));
+        } catch {
+          response.writeHead(400).end('The response must be valid JSON.');
+          return;
+        }
+      }
+      if (typeof markdown !== 'string' || !markdown.trim()) {
         response.writeHead(400).end('The response must not be empty.');
         return;
       }
@@ -111,6 +156,11 @@ try {
       claimed = accepted = true;
       const savedPath = saveResponse(markdown);
       console.error(`Saved response to ${savedPath}`);
+      try {
+        saveAnswers(answers);
+      } catch (error) {
+        console.error(`Could not keep the choices: ${error.message}`);
+      }
       response.writeHead(200, { 'Content-Type': 'application/json', Connection: 'close' });
       const acknowledged = finished(response);
       // End unfinished requests only after the ACK connection closes normally.

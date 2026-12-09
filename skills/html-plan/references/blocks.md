@@ -152,17 +152,30 @@ export async function assertUnderLimit(userId: string) {
 ```html
 <doc-ask id="retry">
   <p>Should a failed send retry on its own?</p>
-  <label><input type="radio" name="retry" value="3" checked> Yes, 3 times, 5 minutes apart</label>
+  <label><input type="radio" name="retry" value="3" data-rec> Yes, 3 times, 5 minutes apart</label>
   <label><input type="radio" name="retry" value="no"> No <small>the user presses “Try again”</small></label>
 </doc-ask>
 <div data-if="retry=no"><doc-note tone="warn">Then claim 4 fires on the first failure.</doc-note></div>
 ```
 
-- It is a form. Radios pick one; checkboxes with one `name` pick several; `<textarea name>` and `<input type=text name>` take text; `<input type=range name min max value>` is a scale; `<ol class="rank" data-name="x"><li data-value="a">` is drag to rank. `<div class="opts-row">` lays short options side by side.
+- It is a form. A radio group is the decision: the reader must pick one before **Approve**. Checkboxes with one `name` pick several, and `<textarea name>` or `<input type=text name>` takes a note; both are optional. For a scale or an order, offer the few real options as radios. `<div class="opts-row">` lays short options side by side.
 - The first `<p>` is the question, 15 words at most.
-- **`checked` is your recommendation.** It gets a “suggested” tag, and “I changed nothing” is then a full answer. Never leave a radio group without one.
+- **A choice has no default.** Every option starts unselected, so an unanswered decision reads as unanswered. Mark the option you recommend with `data-rec`; it gets a “Recommended” tag. A pre-checked option is turned into the recommendation.
+- **Approve** is enabled once every radio group is answered and nothing is edited or struck. **Send feedback** works at any time.
+- **Keys are identities.** The control `name` keys the question and the option `value` keys the answer. The reader's choices carry into the next round by these keys; a chosen value that is gone from the page comes back as “Your earlier choice · no longer proposed”.
 - Control names must be unique on the page.
 - `data-if="name=value"` (`!=`, `~` contains, `&&`) on any element shows it only under that answer. Use it for consequences.
+
+## `doc-approves` — what Approve allows
+
+```html
+<doc-approves>
+  <ul><li>I build the store and the list, with their tests.</li>
+    <li>Then I stop and show you the result before the worker sends mail.</li></ul>
+</doc-approves>
+```
+
+Put it in the header, under the Why thread. It renders as “If you approve”, the Approve button repeats it, and an approval returns it word for word as `## Approved scope`. At most 60 words.
 
 ## `doc-quote` — who asked, in their words
 

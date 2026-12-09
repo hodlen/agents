@@ -374,7 +374,7 @@ doc-ask.todo { border-color: var(--accent); }
 doc-ask.todo::before { color: var(--accent); }
 doc-ask.flash { animation: ask-flash 1.5s; } @keyframes ask-flash { 0%, 55% { box-shadow: 0 0 0 2px var(--accent); } }
 
-doc-ask.changed::after { content: "Changed"; position: absolute; top: 14px; right: 16px; font: 550 12px/1 var(--sans); color: var(--accent); }
+doc-ask.changed::after { content: "Answered"; position: absolute; top: 14px; right: 16px; font: 550 12px/1 var(--sans); color: var(--accent); }
 doc-ask > p:first-of-type { font-weight: 600; font-size: 16px; margin-bottom: 12px; }
 doc-ask label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); cursor: pointer; line-height: 1.4; background: var(--paper); transition: border-color .12s, background .12s; }
 doc-ask label:hover { border-color: var(--ink-3); }
@@ -382,6 +382,7 @@ doc-ask label:has(> input:checked) { border-color: var(--ink-3); background: var
 doc-ask label > input[type=radio], doc-ask label > input[type=checkbox] { margin: 3px 0 0; accent-color: var(--accent); flex: 0 0 auto; width: 16px; height: 16px; }
 doc-ask label > span, doc-ask label > div { flex: 1; min-width: 0; }
 doc-ask label small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; font-weight: 430; }
+doc-ask label .sug.earlier { color: var(--accent); }
 doc-ask label .sug { font: 430 12px/1 var(--sans); color: var(--ink-3); margin-left: 8px; white-space: nowrap; }
 doc-ask label pre, doc-ask label doc-code { margin: 8px 0 2px; font-size: 12px; }
 doc-ask .opts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 0 0 6px; }
@@ -390,12 +391,6 @@ doc-ask textarea, doc-ask input[type=text], doc-ask select { width: 100%; font: 
 doc-ask textarea { min-height: 64px; resize: vertical; }
 doc-ask textarea:focus, doc-ask input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
 doc-ask input[type=range] { width: 100%; accent-color: var(--accent); }
-doc-ask .range-row { display: flex; align-items: center; gap: 12px; font: 12px var(--mono); color: var(--ink-2); } doc-ask .range-row output { color: var(--ink); font-weight: 600; min-width: 2ch; }
-doc-ask ol.rank { list-style: none; padding: 0; margin: 0 0 6px; counter-reset: rk; }
-doc-ask ol.rank li { counter-increment: rk; display: flex; align-items: center; gap: 10px; padding: 8px 11px; margin: 0 0 5px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--paper); cursor: grab; user-select: none; }
-doc-ask ol.rank li::before { content: counter(rk); font: 600 12px var(--mono); color: var(--accent); width: 16px; }
-doc-ask ol.rank li.dragging { opacity: .4; } doc-ask ol.rank li .grip { margin-left: auto; color: var(--ink-3); font-family: var(--mono); }
-doc-ask ol.rank li button { border: 0; background: none; color: var(--ink-3); cursor: pointer; font: 14px var(--mono); padding: 0 4px; }
 doc-ask > :last-child { margin-bottom: 2px; }
 
 /* ── comments + response bar ──────────────────────── */
@@ -418,6 +413,8 @@ doc-ask > :last-child { margin-bottom: 2px; }
 .nw-bar .nw-respond { font: 550 14px/1 var(--sans); padding: 12px 16px; border-radius: 99px; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; box-shadow: var(--float); display: flex; gap: 10px; align-items: center; }
 .nw-bar .nw-respond .n { font: 550 12px var(--sans); background: var(--accent); color: #fff; border-radius: 99px; padding: 3px 7px; }
 .nw-bar .nw-respond .n.ok { background: var(--green); }
+.nw-bar .nw-approve { font: 550 14px/1 var(--sans); padding: 12px 16px; border-radius: 99px; border: 0; background: var(--green); color: #fff; cursor: pointer; box-shadow: var(--float); }
+.nw-bar .nw-approve:disabled { background: var(--paper); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line, #ddd8cc); cursor: not-allowed; }
 .nw-bar .nw-next { font: 550 14px/1 var(--sans); padding: 12px 16px; border-radius: 99px; border: 0; background: var(--accent); color: #fff; cursor: pointer; box-shadow: var(--float); white-space: nowrap; } .nw-bar .nw-next[hidden] { display: none; }
 .nw-asks { margin: 0 0 16px; } .nw-asks .ttl { font: 600 12px/1 var(--sans); color: var(--ink-2); margin: 0 0 8px; display: flex; gap: 10px; align-items: center; }
 .nw-asks .ttl b { font: 550 12px/1 var(--sans); text-transform: none; padding: 4px 8px; border-radius: 99px; color: var(--green); box-shadow: inset 0 0 0 1px currentColor; } .nw-asks .ttl b.todo { background: var(--accent); color: #fff; box-shadow: none; }
@@ -457,6 +454,11 @@ h2 .anchor, h3 .anchor { color: var(--ink-3); text-decoration: none; margin-left
 .nw-err { font: 12px var(--mono); color: var(--red); background: var(--red-soft); padding: 8px 12px; border-radius: var(--r-sm); white-space: pre-wrap; margin: 0 0 12px; }
 
 @media print { .nw-bar, .nw-cbtn, .nw-toc.rail { display: none !important; } body { padding: 0; } doc-code, doc-ask, .card { break-inside: avoid; } }
+
+/* ── doc-approves: what an approval allows, in plain sight under the Why ── */
+doc-approves { display: block; margin: 0 0 16px; padding: 10px 14px 10px 16px; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: var(--r); background: var(--card); font: 14px/1.5 var(--sans); color: var(--ink-2); position: relative; }
+doc-approves .ap-hd { font: 550 12px/1.4 var(--sans); color: var(--green); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+doc-approves p, doc-approves ul, doc-approves ol { margin: 0 0 4px; } doc-approves ul, doc-approves ol { padding-left: 20px; }
 
 /* ── details.thread (collapsible group of quotes) + generic details ── */
 details { margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }

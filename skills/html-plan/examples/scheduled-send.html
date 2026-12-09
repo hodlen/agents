@@ -24,6 +24,10 @@
     <doc-quote via="prompt" from="the user">add send later to the composer. I need to be able to cancel it, and it must never go out early</doc-quote>
     <doc-quote via="doc" from="support notes">people write replies at night and do not want them to arrive at night</doc-quote>
   </details>
+  <doc-approves>
+    <ul><li>I build the scheduled store, the composer menu, and the Scheduled list, with their tests. The worker stays a failing stub.</li>
+      <li>Then I stop and show you the result before the worker sends real mail.</li></ul>
+  </doc-approves>
 </header>
 
 <main>
@@ -103,7 +107,7 @@ export async function assertUnderLimit(userId: string) {
     <doc-ask id="limit">
       <p>How many scheduled messages per user?</p>
       <div class="opts-row">
-        <label><input type="radio" name="limit" value="50" checked> 50</label>
+        <label><input type="radio" name="limit" value="50" data-rec> 50</label>
         <label><input type="radio" name="limit" value="500"> 500</label>
         <label><input type="radio" name="limit" value="none"> No limit</label>
       </div>
@@ -228,7 +232,7 @@ RETURNING id;   -- no row back: too late, tell the user
     </doc-calls>
     <doc-ask id="retry">
       <p>Should a failed send retry on its own?</p>
-      <label><input type="radio" name="retry" value="3" checked> Yes, 3 times, 5 minutes apart</label>
+      <label><input type="radio" name="retry" value="3" data-rec> Yes, 3 times, 5 minutes apart</label>
       <label><input type="radio" name="retry" value="no"> No <small>the user presses “Try again”</small></label>
     </doc-ask>
   </doc-claim>
@@ -242,7 +246,7 @@ RETURNING id;   -- no row back: too late, tell the user
   </doc-mock>
   <doc-ask id="notify">
     <p>How is the user told?</p>
-    <label><input type="radio" name="notify" value="app" checked> In the app only</label>
+    <label><input type="radio" name="notify" value="app" data-rec> In the app only</label>
     <label><input type="radio" name="notify" value="both"> In the app and by email <small>adds one template</small></label>
     <label><input type="radio" name="notify" value="none"> Not at all <small>claim 4 goes</small></label>
   </doc-ask>
@@ -278,7 +282,7 @@ CREATE INDEX scheduled_due ON scheduled_messages (status, send_at);
   </doc-schema>
   <doc-ask id="keep">
     <p>How long do sent and cancelled rows stay?</p>
-    <label><input type="radio" name="keep" value="30" checked> 30 days, then deleted</label>
+    <label><input type="radio" name="keep" value="30" data-rec> 30 days, then deleted</label>
     <label><input type="radio" name="keep" value="forever"> Forever</label>
   </doc-ask>
 </doc-claim>
