@@ -70,6 +70,7 @@ test('/cleanup re-arms the gate however it is invoked', async t => {
     { hook_event_name: 'UserPromptSubmit', prompt: '/cleanup' },
     { hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'cleanup' } },
     { hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'cat ~/.agents/skills/cleanup/SKILL.md' } },
+    { hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: '/home/u/.claude/skills/cleanup/SKILL.md' } },
   ]) {
     write(join(dir, 'src.py'), lines('agent', 900));
     run(rearm);
@@ -97,4 +98,10 @@ test('an edit counts its structured patch when the host reports one', async t =>
     tool_response: { structuredPatch: [{ lines: [' x', '+y'] }] },
   });
   assert.equal(stop(), null, 'one added line, not 1801');
+  run({
+    hook_event_name: 'PostToolUse', tool_name: 'Write',
+    tool_input: { file_path: join(dir, 'app.py'), content: big + 'z\n' },
+    tool_response: { type: 'update', structuredPatch: [{ lines: [' x', '-y', '+z'] }] },
+  });
+  assert.equal(stop(), null, 'a Write over an existing file counts its patch, not its whole content');
 });

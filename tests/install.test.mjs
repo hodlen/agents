@@ -75,7 +75,7 @@ test('a second install in an unrefreshed shell completes with the same files', {
   assert.ok(!settings.hooks.SessionStart.some(group => group.hooks.some(hook => hook.command.endsWith('cleanup-gate.sh'))));
   for (const file of afterFirst.slice(0, 2)) {
     const post = JSON.parse(file).hooks.PostToolUse.flatMap(group => group.hooks.map(hook => [group.matcher, hook.command]));
-    assert.deepEqual(post.filter(([, command]) => command.endsWith('ledger-echo.sh')), [['Edit|Write|MultiEdit', echo]]);
+    assert.deepEqual(post.filter(([, command]) => command.endsWith('ledger-echo.sh')), [['Edit|Write|MultiEdit|apply_patch', echo]]);
   }
   // Scratch links resolve into the temp dir; an unresolved /var/folders entry
   // on macOS would still leave them outside Claude Code's working directories.

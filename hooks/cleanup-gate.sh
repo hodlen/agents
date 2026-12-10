@@ -54,8 +54,9 @@ case "$(field .hook_event_name)" in
     [[ "$(field .prompt)" =~ $typed ]] && rearm
     exit 0 ;;
   PostToolUse)
+    # The cleanup skill was invoked, or its instructions were read by a file read or a shell call.
     if [[ "$(field .tool_name)" == Skill && "$(field .tool_input.skill)" == *cleanup ]] ||
-       [[ "$(field .tool_input.command)" == *skills/cleanup/SKILL.md* ]]; then
+       [[ "$(field .tool_input.command)$(field .tool_input.file_path)" == *skills/cleanup/SKILL.md* ]]; then
       rearm; exit 0
     fi
     written | while IFS=$'\t' read -r added removed path; do

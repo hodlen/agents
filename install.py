@@ -92,9 +92,11 @@ def main() -> None:
         return settings[key]
 
     # Each hook script runs on these events; the matcher selects tools for tool events.
+    # Codex reports file edits as apply_patch; newer versions also match them as Edit or Write.
+    edits = "Edit|Write|MultiEdit|apply_patch"
     hook_events = {
-        "cleanup-gate.sh": {"PostToolUse": "Edit|Write|MultiEdit|Bash|Skill", "UserPromptSubmit": "", "Stop": ""},
-        "ledger-echo.sh": {"PostToolUse": "Edit|Write|MultiEdit", "Stop": ""},
+        "cleanup-gate.sh": {"PostToolUse": f"{edits}|Bash|Skill|Read", "UserPromptSubmit": "", "Stop": ""},
+        "ledger-echo.sh": {"PostToolUse": edits, "Stop": ""},
     }
 
     def prune(groups: list, drop) -> None:
