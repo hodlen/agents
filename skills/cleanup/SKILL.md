@@ -5,7 +5,7 @@ description: "Audit scope, simplify changes, and clean durable artifacts before 
 
 # Cleanup
 
-Target: the supplied argument (the gate passes its baseline SHA), else the branch diff plus staged, unstaged, and untracked changes. Acceptance: applicable agreements of contract ledgers (see `Agent ledgers`), synchronized with all user decisions and free of unresolved disagreements; use the request where no agreement applies.
+Target: the supplied argument (the gate passes the files this session wrote; review their uncommitted changes), else the branch diff plus staged, unstaged, and untracked changes. Acceptance: applicable agreements of contract ledgers (see `Agent ledgers`), synchronized with all user decisions and free of unresolved disagreements; use the request where no agreement applies.
 
 Use one fresh read-only reviewer for A, B, and C together, given the diff, the request verbatim, ledger paths and applicable agreements (or the plan if any), explicit constraints, the authorized stage, tool reports (`crapper`, `dryer`, and at completion `mutator`), and the `Tests as contracts` and `Durable artifacts` policies. Split into parallel read-only reviewers or non-overlapping editing workers only when the diff exceeds about 300 changed lines and spans independent modules. Preserve accepted decisions and their reasons; independently verify prior conclusions. Review user edits, including deletions, as the current design. At completion, Main runs `mutator` before the review. Main applies accepted fixes directly and verifies the combined diff; when delegating edits, nobody else touches a worker's files and the pass stops if the user edits them. Revert mutations by inverse edit, never from a snapshot.
 

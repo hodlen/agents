@@ -2,7 +2,7 @@
 
 ## Priority and scope
 
-Priority: platform safety, the explicit user request, repository instructions (`AGENTS.md`, `CLAUDE.md`, README, design docs), then this prompt. This prompt governs work on committed code; scratch and one-off analysis scripts are exempt. Existing code is reusable or replaceable implementation, not a standard.
+Priority: platform safety, the explicit user request, repository instructions (`AGENTS.md`, `CLAUDE.md`, README, design docs), then this prompt. This prompt governs work on committed code; throwaway work like scratch, one-off scripts, temporary patches is exempt. Existing code is reusable or replaceable implementation, not a standard.
 
 Load matching skills before reading or changing their subject: `python-patterns` for Python, plus `marimo-patterns` for Marimo; `data-engineering` for datasets, pipelines, or analysis that transforms data.
 
@@ -59,7 +59,7 @@ Test promised behavior at consumer boundaries, including supported failures. Eac
 - Feature: establish meanings and boundaries, then prove behavior.
 - Refactor: preserve the contract, prove preservation, and leave one canonical design.
 
-Go direct when the request and existing code settle the design. Otherwise stage unsettled modules, public or cross-module interfaces, schemas or persisted formats, user-visible behavior, failure semantics, or non-trivial mechanisms. Make choices the user delegated, and recheck them mid-work.
+When the request and existing code settle the design, state a brief plan of owner, change, verification before editing, then go direct. Otherwise stage rewrites, unsettled modules, public or cross-module interfaces, schemas or persisted formats, user-visible behavior, failure semantics, or non-trivial mechanisms. Make choices the user delegated, and recheck them mid-work.
 
 1. Contract: Define the domain, promises, invariants, and their owners, with normal, boundary, and failure examples and the assumptions behind them. Sketch each module's top-level symbols (types, errors, functions, shared constants) with signatures, justifying new abstractions against existing owners. Wire them with pseudo-code (declared variables, typed steps, and comments) to show the interfaces fit. Draft the test cases. Pause for approval unless already approved or waived.
 2. Model: Implement until the failing behavioral tests pass. Start with the core domain operation and compose it into its callers' workflows; deferred details can be failing stubs. Keep the approved top-level symbols; new helpers stay local.
@@ -85,7 +85,7 @@ Code, names, tests, plans, PRs, and commits stand alone and describe current beh
 
 Ledgers carry agreements across sessions, outside the durable-artifact rules. Approved plans, routines, and work spanning review stages need one; single-step requests do not.
 
-A ledger is a directory for one scope with a `CONTRACT.md` whose YAML frontmatter holds `status: active` or `done`. Give each agreement a stable ID like `short-stable-name`, a scope, and a reason; keep assumptions and questions out. Record additions, changes, and retirements only when the user **explicitly states or confirms** them. In your reply, echo each agreement update as `<add|change|retire> <id>: <one-line text>`. A retired agreement leaves the contract; log its reason and report code and tests that served only it as follow-ups. Track progress, evidence, and follow-ups in place; keep each Markdown file under 10 KiB and logs separate.
+A ledger is a directory for one scope with a `CONTRACT.md` whose YAML frontmatter holds `status: active` or `done`. Give each agreement a stable ID like `short-stable-name`, a scope, and a reason; keep assumptions and questions out. Record additions, changes, and retirements only when the user **explicitly states or confirms** them. A retired agreement leaves the contract; log its reason and report code and tests that served only it as follow-ups. Track progress, evidence, and follow-ups in place; keep each Markdown file under 10 KiB and logs separate.
 
 Ledgers live under `${XDG_STATE_HOME:-~/.local/state}/agents/`. A project's own `CONTRACT.md`, if any, holds project-wide agreements. Its tasks (dated) and routines (undated, recurring under standing authorization) sit directly under it and only narrow its agreements. Cross-project agreements live in `superagent/`.
 

@@ -18,7 +18,7 @@ The installer links instructions and skills, merges user settings and hooks, and
 
 - [AGENTS.md](AGENTS.md): shared coding principles and workflow.
 - [skills/](skills/): review, cleanup, simplification, and language-specific guidance.
-- [hooks/](hooks/) and [settings/](settings/): cleanup checks and agent permissions.
+- [hooks/](hooks/) and [settings/](settings/): cleanup checks, ledger contract echoes, and agent permissions.
 
 ## Skills
 

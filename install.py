@@ -91,30 +91,40 @@ def main() -> None:
             settings[key] = empty
         return settings[key]
 
+    # Each hook script runs on these events; the matcher selects tools for tool events.
+    hook_events = {
+        "cleanup-gate.sh": {"PostToolUse": "Edit|Write|MultiEdit|Bash|Skill", "UserPromptSubmit": "", "Stop": ""},
+        "ledger-echo.sh": {"PostToolUse": "Edit|Write|MultiEdit", "Stop": ""},
+    }
+
+    def prune(groups: list, drop) -> None:
+        """Remove the hooks drop selects by group and command, and the groups that leaves empty."""
+        emptied = []
+        for group in groups:
+            current = group.get("hooks") or []
+            kept = [hook for hook in current if not drop(group, str(hook.get("command", "")))]
+            if len(kept) != len(current):
+                group["hooks"] = kept
+                if not kept:
+                    emptied.append(id(group))
+        groups[:] = [group for group in groups if id(group) not in emptied]
+
     def merge_hooks(settings: dict) -> None:
-        command = str(repo / "hooks/cleanup-gate.sh")
         hooks = default_if_null(settings, "hooks", {})
-        for event in ("SessionStart", "Stop"):
-            groups = default_if_null(hooks, event, [])
-            # A moved or renamed checkout leaves gate entries that point nowhere.
-            emptied = []
-            for group in groups:
-                current = group.get("hooks") or []
-                kept = [
-                    hook for hook in current
-                    if hook.get("command") == command
-                    or not str(hook.get("command", "")).endswith("/hooks/cleanup-gate.sh")
-                ]
-                if len(kept) != len(current):
-                    group["hooks"] = kept
-                    if not kept:
-                        emptied.append(id(group))
-            groups[:] = [group for group in groups if id(group) not in emptied]
-            if not any(
-                hook.get("command") == command
-                for group in groups for hook in (group.get("hooks") or [])
-            ):
-                groups.append({"matcher": "", "hooks": [{"type": "command", "command": command, "timeout": 10}]})
+        for script, events in hook_events.items():
+            command = str(repo / "hooks" / script)
+            for event, groups in hooks.items():
+                if isinstance(groups, list):
+                    # Drop entries a moved checkout left behind, events the script no longer uses, and old matchers.
+                    prune(groups, lambda group, c: c.endswith(f"/hooks/{script}")
+                          and (c != command or event not in events or group.get("matcher", "") != events[event]))
+            for event, matcher in events.items():
+                groups = default_if_null(hooks, event, [])
+                if not any(
+                    hook.get("command") == command
+                    for group in groups for hook in (group.get("hooks") or [])
+                ):
+                    groups.append({"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": 10}]})
 
     claude_path = user_dir / ".claude/settings.json"
     claude = read_json(claude_path)

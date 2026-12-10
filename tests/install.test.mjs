@@ -34,9 +34,12 @@ function isolated(home) {
 test('a second install in an unrefreshed shell completes with the same files', { skip: !hasUv && 'uv is not installed', timeout: 600_000 }, async t => {
   const home = await mkdtemp(join(tmpdir(), 'agents-install-'));
   t.after(() => rm(home, { recursive: true, force: true }));
+  const echo = join(repo, 'hooks/ledger-echo.sh');
   await mkdir(join(home, '.claude'), { recursive: true });
   await writeFile(join(home, '.claude/settings.json'), JSON.stringify({
     hooks: {
+      SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: staleGate }] }],
+      PostToolUse: [{ matcher: 'Edit|Write|MultiEdit|Bash', hooks: [{ type: 'command', command: echo }] }],
       Stop: [
         { matcher: '', hooks: [{ type: 'command', command: staleGate }] },
         { matcher: '', hooks: [{ type: 'command', command: '/usr/bin/true' }] },
@@ -68,6 +71,12 @@ test('a second install in an unrefreshed shell completes with the same files', {
   assert.deepEqual(stop.filter(command => command.endsWith('cleanup-gate.sh')), [gate]);
   assert.ok(stop.includes('/usr/bin/true'));
   assert.ok(settings.hooks.Stop.some(group => group.matcher === 'kept-empty'));
+  // The gate counts tool events now; an entry left on SessionStart by an older install goes.
+  assert.ok(!settings.hooks.SessionStart.some(group => group.hooks.some(hook => hook.command.endsWith('cleanup-gate.sh'))));
+  for (const file of afterFirst.slice(0, 2)) {
+    const post = JSON.parse(file).hooks.PostToolUse.flatMap(group => group.hooks.map(hook => [group.matcher, hook.command]));
+    assert.deepEqual(post.filter(([, command]) => command.endsWith('ledger-echo.sh')), [['Edit|Write|MultiEdit', echo]]);
+  }
   // Scratch links resolve into the temp dir; an unresolved /var/folders entry
   // on macOS would still leave them outside Claude Code's working directories.
   assert.ok(settings.permissions.additionalDirectories.includes(realpathSync(tmpdir())));
