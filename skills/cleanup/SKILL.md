@@ -1,18 +1,36 @@
 ---
 name: cleanup
-description: "Audit scope, simplify changes, and clean durable artifacts before merge or at a mid-work checkpoint. Accepts an explicit target."
+description: "Combine contract, simplification and writing checks for a checkpoint or delivery. Accepts an explicit target."
 ---
 
 # Cleanup
 
-Target: the supplied argument (the gate passes the files this session wrote; review their uncommitted changes), else the branch diff plus staged, unstaged, and untracked changes. Acceptance: applicable agreements of contract ledgers (see `Agent ledgers`), synchronized with all user decisions and free of unresolved disagreements; use the request where no agreement applies.
+**Which checks are still missing?** Use Main's review scope. Check `Tests as contracts` and `Engineering reviews and completion` for the current stage. Include changes from earlier sessions. Reuse each valid result and cover only the gaps. Resetting a reminder supplies no evidence.
 
-Use one fresh read-only reviewer for A, B, and C together, given the diff, the request verbatim, ledger paths and applicable agreements (or the plan if any), explicit constraints, the authorized stage, tool reports (`crapper`, `dryer`, and at completion `mutator`), and the `Tests as contracts` and `Durable artifacts` policies. Split into parallel read-only reviewers or non-overlapping editing workers only when the diff exceeds about 300 changed lines and spans independent modules. Preserve accepted decisions and their reasons; independently verify prior conclusions. Review user edits, including deletions, as the current design. At completion, Main runs `mutator` before the review. Main applies accepted fixes directly and verifies the combined diff; when delegating edits, nobody else touches a worker's files and the pass stops if the user edits them. Revert mutations by inverse edit, never from a snapshot.
+## Prepare the missing evidence
 
-**A. Scope and contracts.** Check the request, constraints, and authorized stage. Check ledger items applicable to the review scope: restore or report a dropped or weakened contract; record an agent edit outside authorized scope as a follow-up and remove it. Under unchanged contracts, keep inner code and explanations valid when outer implementations change. Preserve contracted intermediate stubs; flag hidden decisions, invented success, and names lacking domain meaning. Completion requires resolved stubs and satisfied required review boundaries. Apply `Locate the owner` in AGENTS.md when reviewing definition scope and usage. Check tests against promised behavior and supported states; delete any test that cannot name a concrete contract violation not already owned upstream; test mocked decisions directly, replace patched imports with fakes passed as effect parameters, and move CLI/HTTP/handler decision tests to operations. Reuse valid evidence; mutation-check uncovered risks. Main's completion run is `mutator --changed-since <ref> --coverage-command '<project coverage command>' --test-command '<project test command>'`, choosing `<ref>` or path targets as in `/simplify`. Use explicit project commands; `--no-coverage` can replace the coverage command when every selected mutation should run. Mutation history stays in the worktree's `.metrics/mutate/`; use results applicable to the reviewed inputs and retain evidence needed for resumption or acceptance in the ledger. Exit 2 means the baseline failed; exit 3 means a mutant survived. Judge each survivor against the contract: a promised behavior that no test rejects gets a contract test; an equivalent or unpromised mutant gets a note with its reason in the ledger; unreachable code is deleted. Uncovered sites in changed code are findings. Skip mutation mid-work, because stubs make survivors meaningless. Inspect worktree changes after running tests and report unexpected modifications. Ground substitutes, wiring, and protocols with an authorized read-only dry-run or live check instead of trusting green mocks; report evidence or unavailable checks. Remove unrelated edits, formatting churn, unrequested features or tests, and impossible-state guards. Verify deletions by search and GitHub paragraphs for hard wraps. Fix within the authorized stage.
+Prepare `simplify` reports for outstanding structural checks and start any triggered clean-room comparison. At a checkpoint, keep agreed stubs and skip mutation because stubs distort the result.
 
-**B. `/simplify`** on the same target and authorized stage.
+At delivery, Main runs outstanding mutation checks with project commands. Use the merge base as `<ref>` or substitute explicit paths for `--changed-since`.
 
-**C. Durable artifacts.** Review durable artifacts in the target scope, including earlier-session changes, under `Durable artifacts`; ledgers follow `Agent ledgers`. Check code-to-spec references, one-minute overviews, and domain definitions; remove code-restating comments and narrative logs, preserving diagnostic evidence. Move one-off deployment, migration, or incident steps and gating tickets out of committed files into the PR or ledger; resolve negations and decision stamps; report ambiguity. Apply the `writing` one-minute test to changed standalone docs (READMEs, specs, guides) and revise until the reader's top three questions are full and no sentence fails the deletion test; check docstrings and brief inline notes in the same review pass. Skip C when no durable artifacts changed.
+```sh
+mutator --changed-since <ref> --coverage-command '<project coverage command>' --test-command '<project test command>'
+```
 
-Before returning, re-read the tree and review new edits; reuse findings for unchanged code.
+Substitute `--no-coverage` to run every selected mutation. Exit 2 means the baseline failed. Exit 3 means a mutant survived. Report uncovered changed sites as findings. For each gap or survivor check the contract.
+
+- Test a missed promised behavior or report the verification blocker.
+- Explain equivalent or unpromised mutants in existing task evidence.
+- Remove unreachable code within scope.
+
+Keep mutation history in the worktree's `.metrics/mutate/`. Inspect the tree after tests. Reverse manual mutations by inverse edit and report unexpected changes.
+
+## Assign a reviewer only where review is missing
+
+Main handles tool checks directly. For any remaining review, give one fresh read-only reviewer the verbatim request, diff, stage, constraints, agreements, ledger paths and reports. Cover all outstanding items in that pass.
+
+- **Scope and tests.** Check user edits and applicable agreements for dropped promises, unresolved decisions or invented success. Apply the test admission rule to changed tests. Flag repeated upstream guarantees and verify fakes against real behavior.
+- **Structure.** Apply the outstanding parts of `simplify`.
+- **Documentation.** Compare changed artifacts with their owning contracts and implementation. Use the `writing` one-minute test for standalone docs and major rewrites. Check inline notes in the same pass.
+
+Main verifies findings and fixes within the authorized stage. Remove unrelated agent edits, incidental churn and redundant tests. Verify deletions by search. Recheck concurrent changes and the combined result. Report coverage, gaps and follow-ups separately.

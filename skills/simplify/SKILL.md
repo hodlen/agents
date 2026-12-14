@@ -1,57 +1,46 @@
 ---
 name: simplify
-description: "Improve changed code through reuse, simplification, efficiency, and ownership review, then apply behavior-preserving fixes."
+description: "Review ownership, reuse, complexity and efficiency. Compare independent alternatives when requested and apply behavior-preserving simplifications."
 ---
 
 # Simplify
 
-Review quality; material defects belong to `/code-review`.
+**Which promise would be harder to keep without this structure?** Apply `Contracts and ownership` and `Structure and visibility` across the production path. Report suspected defects separately.
 
-Target: the argument if given, else `git diff @{upstream}...HEAD` plus `git diff HEAD` to cover committed and uncommitted changes, falling back to `git diff main...HEAD`.
+## Prepare one independent review
 
-## Phase 1: Review (4 angles)
+Use Main's review scope. When called from `cleanup`, use its reviewer. Otherwise brief one fresh read-only reviewer on all angles with the diff, request, decisions and reasons, constraints, ledger paths, stage and reports. Without agents, review directly and disclose the loss of independence.
 
-Before refactoring, separate agreed contracts from inherited implementation or test assumptions: flag guards, fallbacks, or legacy behaviors not backed by a contract or observed production case, and ask the user whether to keep, turn into a precondition, or remove them rather than preserving unverified behavior by default.
-
-Run both tools from the worktree root, then give their reports to the reviewer.
+Main runs these from the worktree root for supported code. Use the merge base as `<ref>` or pass explicit paths instead of `--changed-since`. Check new files separately. Keep dryer tree-wide to find matches outside the target.
 
 ```sh
-crapper --changed-since <ref> --coverage-command '<project coverage command>'  # or --no-coverage
-dryer                                                                          # whole tree, so unchanged code can match
+crapper --changed-since <ref> --coverage-command '<project coverage command>'
+dryer
 ```
 
-- `<ref>` is the ref target, else `@{upstream}`, else `main`. Pass path targets as paths instead of `--changed-since`.
-- If every function shows 0% coverage, fix the coverage command or record the gap; a zero exit does not prove coverage, and the command may have written where crapper does not read (`crapper --help`). A missing tool is a gap too.
-- Reports in `.metrics/` describe the code they ran on. Rerun after edits, and keep in the ledger, if any, only what resumption or acceptance needs.
-- CRAP above 10 asks whether a promised behavior lacks a test or one function mixes decisions; never split, extract, or add tests only to move the score. Case dispatch can stay, with its reason. Evaluate dryer pairs involving the target under Reuse and the extraction rule in `Locate the owner`.
+Use `--no-coverage` to omit coverage explicitly. If all functions show zero coverage, check where the command writes and where crapper reads. Report missing tools or evidence. Refresh affected reports in `.metrics/` after edits. CRAP above 10 warrants checking for mixed decisions or untested promises. Case dispatch can be justified. Check dryer pairs involving the target for a shared decision.
 
-Use one fresh reviewer for all four angles. Without agents, cover all four angles yourself. Split across agents only when the diff exceeds about 300 changed lines and spans independent modules. Give the reviewer the diff, authorized scope, explicit constraints, accepted decisions and their reasons, and ledger paths with applicable agreements (see `Agent ledgers`) if present. Check each finding before applying it. Review user edits, including deletions, as the current design. Each finding names the file, line, issue, concrete cost, and existing or simpler alternative.
+## Review the cost of each decision
 
-### Reuse
+- **Ownership.** Trace special cases to the invariant's owner. Would replacing an outer implementation invalidate inner logic or explanations?
+- **Reuse.** Find adjacent and shared facilities that already provide the guarantee. Identify exactly which behavior to reuse.
+- **Structure.** Look for duplicate state, unnecessary conversions, nesting, dead code and excess visibility. For each added or reshaped nonlocal definition, keep one short internal record.
 
-Find reimplemented behavior in adjacent and shared modules; name the facility to reuse and separate its guarantees from unrelated architecture.
+  | Definition | Production consumers | What would inlining or removal lose? | Action |
+  | --- | --- | --- | --- |
+  | `_build_context` | `settle` | Nothing beyond a name | Inline |
 
-### Simplification
+  If separate existence lacks a reason, narrow, inline, reuse or delete within scope. Reopen Design when required. A private name or easier unit test alone earns no new boundary.
+- **Efficiency.** Check repeated computation and IO, independent work serialized on critical paths, blocking startup and unnecessary retention. Optimize demonstrated bottlenecks.
 
-Find redundant state, duplicate logic, deep nesting, dead code, and unnecessarily broad visibility. Judge simplification by total production-path cost, including conversions, validation, and caller effort; preserve contracted capabilities. Leave already clear code alone; do not trade readability just to eliminate local helpers or intermediate steps.
+## When the hook or user requests a clean-room implementation
 
-**Audit changed symbols and boundaries.** When the diff adds or reshapes wrappers, types, interfaces, non-local helpers, cross-package edits, or test groups, Phase 1 includes a one-line-per-item table for changed items only:
+Give one independent worker a fresh context and scratch containing shared facilities but no candidate. Start it alongside review. Inspect the baseline before exporting it with `git archive <base> | tar -x -C <scratch>`. If HEAD already contains the implementation, choose an uncontaminated baseline. If no isolated worker or clean baseline is available, report the missing comparison. Self-review cannot supply it.
 
-| Symbol or edit | Keep, inline, reuse, or delete? | Why this separate symbol or edit is needed (not just its behavior) |
-| --- | --- | --- |
+Give only the agreed behavior, approved design, consumer boundary, verified constraints, stage and checks. Withhold the candidate, diff, your verdict and unconfirmed test assumptions. For a shorter alternative, you may translate 25-50% of comparable production lines into an absolute budget. Reject savings from shifted work, lost behavior or weaker verification.
 
-Inline or delete anything that cannot justify its separate existence; keep a single-use helper only when it stays local and clarifies domain meaning.
+Compare both against the same consumer promises and total cost.
 
-**Build a clean-room implementation when the cleanup hook or user requests one.** With agents available, run one independent worker in parallel with Phase 1. Give it the agreed contract for the uncommitted work in scope, consumer boundary, authorized stage, stop condition, and access to committed shared facilities. Withhold the uncommitted implementation, diff, and unconfirmed assumptions so the clean-room alternative reflects the contract rather than inherited habits. Have it implement the simplest direct alternative in scratch holding an export of `HEAD` (`git archive HEAD | tar -x -C <scratch>`), so it sees committed facilities but not the uncommitted work. Compare both implementations and verify promised behavior before adopting any simplification.
+## Apply only justified simplifications
 
-### Efficiency
-
-Find repeated computation or IO, sequential independent operations, blocking startup or hot-path work, and closures retaining unnecessary long-lived state. Optimize real bottlenecks; do not trade clarity for negligible speedups.
-
-### Altitude
-
-Find special cases whose invariant belongs in a shared mechanism; keep the fix at its owning boundary. When that mechanism lies outside authorized scope, report a follow-up instead of relocating. Check that replacing outer implementations under unchanged contracts leaves inner code and explanations valid; relocate violations.
-
-## Phase 2: Apply the fixes
-
-Deduplicate findings by mechanism and apply them directly; delegate to clean agents with non-overlapping scopes only when the diff exceeds about 300 changed lines and spans independent modules, then check the combined diff without reimplementing accepted fixes. Preserve intentional stubs and required review boundaries. Skip false positives and fixes that change behavior or exceed authorized scope; report skipped scope findings as follow-ups. Re-read before editing; review later user edits as new code. Report fixes and skips briefly.
+For each finding give file, line, concrete cost and simpler alternative. Deduplicate by mechanism. Resolve uncertain legacy guards or fallbacks with the user when the contract and production evidence leave behavior open. Main applies only authorized, behavior-preserving fixes within the current stage. Report fixes, skips and out-of-scope owners briefly.
