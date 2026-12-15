@@ -10,7 +10,7 @@ metadata:
 
 Plan this: $ARGUMENTS
 
-A plan page is a proposal and a conversation, not a permission. It shows what consumers will rely on, who keeps each promise, and which choices are open. The reader answers each choice, then approves the page or sends feedback.
+**Spend the reader's time on decisions only they can make.** Check facts, make delegated choices and apply earlier answers before you write. Show the outcome in the closed tree. Put each consequential tradeoff beside the claim it changes, with your recommendation and the cost of reversing it. Only explicit approval authorizes the stated work.
 
 1. **Write `plan.html`.** Start with the source material and the annotated example below. Look up a block only when you need syntax the example does not show.
 2. **Serve the page.** Run the command below in a background tool session. It checks and bundles your HTML, then prints the URL once the page is ready. Share that URL and leave the session running. Reserve browser, HTTP, or `runtime/` source inspection for a requested check or a reported failure.
@@ -51,7 +51,13 @@ Keep the page and its responses with the task's working files, such as its ledge
 
 For an interface review, name the interface and callers that need edits in the closed tree. Title the call tree with its option and show only changed callers and calls (`~`, `+`, `-`). Point each caller row at the invocation in its body. Open its before/after diff on that row. Link the callee to the declaration diff. Omit the tree when no caller needs an edit. Before a large change, show which modules each option touches and whether the existing owner can do the work.
 
-A stage review presents an existing contract or the work done against it. Distinguish what is built, proposed, or still unknown, and ask only about choices the contract leaves open. Use a short source excerpt as the exhibit, for example `<doc-code src="CONTRACT.md" lines="18-20" lang="md" wrap></doc-code>`.
+**Match the page to the decision.** Use the project's review stages only when they apply.
+
+- **Design.** Let the reader judge how the parts fit together before opening diffs. Trace one concrete example across owners and interfaces. Show where alternatives change the outcome.
+- **Refinement.** Lead with changes since approval. Show the actual work, deviations and each remaining check. Ask the project's freeze question before moving to Acceptance.
+- **Acceptance.** Show verified outcomes and any gaps. Let the reader point out excess. Choose the cuts yourself and verify them.
+
+On a revision, tell the reader what changed and where to look when you share the URL. If a decision must reopen, cite the evidence and name the work it affects. For an existing guarantee, quote only the relevant lines, such as `<doc-code src="CONTRACT.md" lines="18-20" lang="md" wrap></doc-code>`.
 
 ## Adapt this complete page
 
@@ -87,8 +93,8 @@ Replace the sample request, file counts, and exhibits with evidence for the actu
     </template></doc-mock> <!-- then ONE exhibit -->
     <doc-ask id="pin-order"> <!-- a decision sits on the claim it changes, before child claims -->
       <p>Which pinned note comes first?</p>
-      <label><input type="radio" name="pin-order" value="newest" data-rec>Last note pinned</label>
-      <label><input type="radio" name="pin-order" value="title">First title in alphabetical order</label>
+      <label><input type="radio" name="pin-order" value="newest" data-rec>Last note pinned <small>Find the note you just pinned first.</small></label>
+      <label><input type="radio" name="pin-order" value="title">Alphabetical <small>Find a note by its title.</small></label>
     </doc-ask>
     <doc-claim> <!-- 1.1 · HOW -->
       <p>The list sorts pinned notes by the time of the pin.</p>
@@ -221,13 +227,15 @@ The review command warns about some STE errors: common unapproved words, contrac
 
 ## Use the reader's response
 
-The response starts with a verdict. **Approved** means: do what its `## Approved scope` says, with the reader's answers, and stop where it says. That section is your `doc-approves` text, returned word for word, so the reader approved exactly what they read. The reader can approve only when every choice is answered and nothing is edited or struck, so an approval never hides an open decision. Work past the stop needs a new page or an approval in chat. Comments sent with an approval are notes; one that adds to the scope needs a confirmation in chat.
+The response starts with a verdict. **Approved** means: do what its `## Approved scope` says, with the reader's answers, and stop where it says. That section is your `doc-approves` text, returned word for word, so the reader approved exactly what they read. Approval requires a stated scope, an answer to every radio group, no selected options withdrawn by the author, and no edits or strikes. Work past the stop needs a new page or an approval in chat. Comments sent with an approval are notes; one that adds to the scope needs a confirmation in chat.
 
 **Not approved** means feedback. Apply edits and strikes, answer the comments, and confirm new requests in chat before you take them into scope. Revise the page and share it again, or ask in chat if nothing on the page changes. The reader can also approve or waive the stop in chat.
 
 An answered choice is the reader's decision even in feedback. If the work has a contract ledger, record there what the reader answered or approved, and cite the response file. A recommendation the reader did not choose and a comment's suggestion are not agreements.
 
-**Revise the same `plan.html` across turns.** Start from the last page you shared. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. The review command keeps the reader's choices in `plan.answers.json` beside the plan and restores them in the next round. The control `name` is the question's key and the option `value` is the answer's key: add options and reword labels freely, but give a new meaning a new key and never reuse an old one. An answered question never becomes unanswered. If you drop the option the reader chose, the page keeps it as their earlier choice and the response flags it, so settle that conflict with the reader. `data-rec` is only your recommendation; moving it never changes an answer.
+**Revise the same `plan.html` across turns.** Start from the last page you shared. Update the affected claims and every exhibit that depends on them. Preserve the wording, order, and IDs of unaffected claims and decisions so earlier comments still point to the same work. The review command keeps the reader's choices in `plan.answers.json` beside the plan and restores them in the next round. The control `name` is the question's key and the option `value` is the answer's key: add options and reword labels freely, but give a new meaning a new key and never reuse an old one. Moving `data-rec` never changes an answer.
+
+**Keep conflicts visible.** If the plan conflicts with a decision, keep the question and its key. A removed option stays selected and flagged. The reader can send feedback. Approval waits until you restore the option or the reader changes the selection. For example, if the reader chose 10 pins and a new constraint allows only 5, explain the constraint beside the limit. Never relabel 10 as 5.
 
 **Mark only this revision.** Leave the first version unmarked. For each new version, replace the old marks. Use `<doc-claim revised>` for a new claim or one whose own text, exhibit, or decision changed. If you remove a subsection, mark its nearest remaining parent claim. The tree labels unchanged ancestors for you. Keep the marks if you share the same version again.
 

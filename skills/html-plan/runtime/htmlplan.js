@@ -555,7 +555,8 @@ const askQ = (ask, i) => ask.querySelector(':scope > p, :scope > h3, :scope > h4
 const askNames = (ask) => [...new Set(controls().filter((c) => ask.contains(c)).map((c) => c.name))];
 const filled = (v) => Array.isArray(v) ? v.length > 0 : v != null && v !== false && String(v).trim() !== '';
 const askAnswered = (ask, ans) => askNames(ask).some((nm) => filled(ans[nm]));
-const askTodo = (ask, ans) => [...new Set($$('input[type=radio]', ask).map((c) => c.name))].some((nm) => ans[nm] == null);
+const unanswered = (ask, ans) => $$('input[type=radio]', ask).some((c) => ans[c.name] == null);
+const askTodo = (ask, ans) => unanswered(ask, ans) || !!ask.querySelector('input[data-earlier]:checked');
 const choiceNames = () => [...new Set($$('doc-ask input[type=radio], doc-ask input[type=checkbox]').map((c) => c.name))].filter(Boolean);
 // The reader's choices for the next round: the question's key is the control name, each answer's key is the option value.
 const choices = (ans) => Object.fromEntries(choiceNames().filter((nm) => ans[nm] != null).map((nm) => { const v = ans[nm];
@@ -621,7 +622,7 @@ function buildResponse(approve = false) {
       });
       if (askAnswered(ask, ans)) nAnswered++;
       const cl = ask.closest('doc-claim');
-      L.push(`${i + 1}. ${cl?.dataset.no ? `[${cl.dataset.no}] ` : ''}${q}${askTodo(ask, ans) ? '  _(unanswered)_' : ''}`);
+      L.push(`${i + 1}. ${cl?.dataset.no ? `[${cl.dataset.no}] ` : ''}${q}${unanswered(ask, ans) ? '  _(unanswered)_' : ''}`);
       parts.forEach((p) => L.push('   → ' + p));
     });
     L.push('');
@@ -681,9 +682,9 @@ async function openResponse(approve = false) {
   }
   const pre = h('pre', null, r.md);
   const ans = readAnswers(); const asks = $$('doc-ask'); const nTodo = asks.filter((a) => askTodo(a, ans)).length;
-  const list = asks.length ? h('div', { class: 'nw-asks' }, h('div', { class: 'ttl' }, 'Decisions', h('b', { class: nTodo ? 'todo' : '' }, nTodo ? `${nTodo} to answer` : 'all answered')),
+  const list = asks.length ? h('div', { class: 'nw-asks' }, h('div', { class: 'ttl' }, 'Decisions', h('b', { class: nTodo ? 'todo' : '' }, nTodo ? `${nTodo} to resolve` : 'all answered')),
     asks.map((a, i) => { const st = askTodo(a, ans) ? 'todo' : askAnswered(a, ans) ? 'changed' : 'optional'; const no = a.closest('doc-claim')?.dataset.no;
-      return h('button', { class: 'nw-askrow ' + st, onclick: () => goToAsk(a) }, h('span', { class: 'k' }, String(i + 1)), h('span', { class: 'q' }, askQ(a, i), h('small', null, [no ? `claim ${no}` : '', words(askPick(a, ans), 9)].filter(Boolean).join(' · '))), h('span', { class: 's' }, st === 'todo' ? 'to answer' : st === 'changed' ? 'answered' : 'optional')); })) : null;
+      return h('button', { class: 'nw-askrow ' + st, onclick: () => goToAsk(a) }, h('span', { class: 'k' }, String(i + 1)), h('span', { class: 'q' }, askQ(a, i), h('small', null, [no ? `claim ${no}` : '', words(askPick(a, ans), 9)].filter(Boolean).join(' · '))), h('span', { class: 's' }, st === 'todo' ? 'to resolve' : st === 'changed' ? 'answered' : 'optional')); })) : null;
   const copy = h('button', { class: 'nw-btn primary', onclick: async () => { try { await navigator.clipboard.writeText(r.md); toast('Response copied'); } catch { const ta = h('textarea'); ta.value = r.md; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Response copied'); } } }, 'Copy response');
   const reset = h('button', { class: 'nw-btn danger', onclick: () => { if (reset.dataset.arm !== '1') { reset.dataset.arm = '1'; reset.textContent = 'Clear everything?'; setTimeout(() => { reset.dataset.arm = ''; reset.textContent = 'Reset'; }, 3000); return; } S.comments = {}; S.drafts = {}; S.strikes = {}; controls().forEach((c) => { if (c.type === 'radio' || c.type === 'checkbox') c.checked = false; else c.value = ''; }); applyCarried(S.carried); $$('doc-calls').forEach((d) => d._reset?.()); $$('doc-draft, doc-code').forEach((d) => d._reset?.()); try { localStorage.removeItem(KEY); } catch { } $$('.has-comment').forEach((e) => e.classList.remove('has-comment')); onFormChange(); closeSheet(); toast('Reset'); } }, 'Reset');
   openSheet(approve ? 'Your approval' : 'Your response', [list, h('p', { class: 'hint' }, 'Copy this response back to your agent.'), pre], [reset, h('span', { class: 'sp' }), copy]);
@@ -703,8 +704,8 @@ function refreshChrome() {
   ok.disabled = !r.approvable;
   if (!approvalScope) ok.title = 'The plan needs an approval scope';
   else if (r.approvable) ok.title = `Approve: ${approvalScope}`;
-  else ok.title = nTodo ? `Answer ${nTodo} more decision${nTodo > 1 ? 's' : ''} to approve` : 'Edits and strikes change the plan: send them as feedback';
-  const nx = bar.querySelector('.nw-next'); nx.hidden = !nTodo; nx.textContent = `${nTodo} to answer ↓`;
+  else ok.title = nTodo ? `Resolve ${nTodo} decision${nTodo > 1 ? 's' : ''} to approve` : 'Edits and strikes change the plan: send them as feedback';
+  const nx = bar.querySelector('.nw-next'); nx.hidden = !nTodo; nx.textContent = `${nTodo} to resolve ↓`;
   asks.forEach((ask, i) => { const ch = askAnswered(ask, ans), todo = askTodo(ask, ans); const kd = ask.getAttribute('kind') || 'decision'; ask.dataset.n = `${kd[0].toUpperCase() + kd.slice(1)} ${i + 1} of ${asks.length}`; ask.classList.toggle('changed', ch); ask.classList.toggle('todo', todo); $$(`.nw-toc a[href="#${CSS.escape(ask.id)}"]`).forEach((a) => { a.classList.toggle('changed', ch); a.classList.toggle('todo', todo); }); });
 }
 function onFormChange() { const ans = readAnswers(); applyIfs(ans); $$('doc-ask input[data-play]:checked').forEach((inp) => { const grp = inp.name || inp.dataset.play; if (lastPlay[grp] === inp.dataset.play) return; lastPlay[grp] = inp.dataset.play; const [mname, tname] = inp.dataset.play.split(/[.:\/]/); const mc = machines[mname] || Object.values(machines)[0]; if (mc) mc.play(tname || mname); }); save(); }

@@ -161,7 +161,7 @@ export async function assertUnderLimit(userId: string) {
 - It is a form. A radio group is the decision: the reader must pick one before **Approve**. Checkboxes with one `name` pick several, and `<textarea name>` or `<input type=text name>` takes a note; both are optional. For a scale or an order, offer the few real options as radios. `<div class="opts-row">` lays short options side by side.
 - The first `<p>` is the question, 15 words at most.
 - **A choice has no default.** Every option starts unselected, so an unanswered decision reads as unanswered. Mark the option you recommend with `data-rec`; it gets a “Recommended” tag. A pre-checked option is turned into the recommendation.
-- **Approve** is enabled once every radio group is answered and nothing is edited or struck. **Send feedback** works at any time.
+- See [approval and carried choices](../SKILL.md#use-the-readers-response) for what blocks **Approve**. **Send feedback** works at any time.
 - **Keys are identities.** The control `name` keys the question and the option `value` keys the answer. The reader's choices carry into the next round by these keys; a chosen value that is gone from the page comes back as “Your earlier choice · no longer proposed”.
 - Control names must be unique on the page.
 - `data-if="name=value"` (`!=`, `~` contains, `&&`) on any element shows it only under that answer. Use it for consequences.

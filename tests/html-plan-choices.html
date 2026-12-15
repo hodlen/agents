@@ -1,0 +1,47 @@
+<!doctype html>
+<title>Removed choices block approval until resolved</title>
+<script src="../skills/html-plan/runtime/htmlplan.js"></script>
+<script type="application/json" id="htmlplan-answers">
+{"limit":{"value":"500"},"extras":{"value":["mail","sms"]}}
+</script>
+<main>
+<h1>Review alert limits</h1>
+<doc-approves>Apply the selected limits.</doc-approves>
+<doc-ask><p>Limit?</p>
+  <label><input type="radio" name="limit" value="50">50</label>
+</doc-ask>
+<doc-ask><p>Channels?</p>
+  <label><input type="checkbox" name="extras" value="push" data-rec>Push</label>
+  <label><input type="checkbox" name="extras" value="mail">Renamed email</label>
+</doc-ask>
+</main>
+<output>Waiting</output>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const find = selector => document.querySelector(selector);
+  const check = (ok, failure) => {
+    if (!ok) throw new Error(find('output').textContent = failure);
+  };
+  const approve = find('.nw-approve');
+  const previous = find('[value="500"]');
+  const sms = find('[value="sms"]');
+  check(previous.checked && sms.checked && find('[value="mail"]').checked &&
+    !find('[value="push"]').checked, 'A label or recommendation replaced a saved choice');
+  check(approve.disabled, 'Removed choices allowed approval');
+  find('.nw-respond').click();
+  const feedback = find('.nw-sheet pre').textContent;
+  check(!feedback.includes('(unanswered)'), 'Feedback treated a saved choice as unanswered');
+  for (const value of ['500', 'sms']) {
+    check(feedback.split('\n').some(line => line.includes(value) && line.includes('no longer proposed')),
+      'Feedback lost the conflict for ' + value);
+  }
+  find('[value="50"]').click();
+  check(approve.disabled, 'An obsolete checkbox allowed approval');
+  sms.click();
+  check(!approve.disabled, 'Resolved choices still blocked approval');
+  previous.click();
+  check(approve.disabled, 'An obsolete radio allowed approval');
+  sms.click();
+  find('output').textContent = 'PASS';
+});
+</script>
