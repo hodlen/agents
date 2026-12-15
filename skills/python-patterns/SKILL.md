@@ -1,9 +1,11 @@
 ---
 name: python-patterns
-description: Python-specific compatibility, pandas, effect parameters, tests.
+description: "Load before reading or changing Python. Covers helper scope, compatibility, pandas, effect parameters and testing."
 ---
 
 # Python Patterns
+
+Keep a helper used by one operation inside that operation. A leading underscore still allows imports. Apply the wider-scope exceptions in `Structure and visibility` before moving it to module scope.
 
 - For Python 3.12+ projects using PEP 695, prefer inline generics over new `TypeVar`/`Generic` scaffolding.
 - Use `@functools.cache` on resource constructors only when shared lifetime and cleanup semantics are safe.

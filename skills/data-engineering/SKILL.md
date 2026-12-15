@@ -1,6 +1,6 @@
 ---
 name: data-engineering
-description: "Data semantics and correctness for datasets, pipelines, and analyses that transform data. Use with the language skill."
+description: "Load alongside the language skill before reading or changing datasets, pipelines or analyses that transform data. Check row identity, meaning and reproducibility."
 ---
 
 # Data Engineering

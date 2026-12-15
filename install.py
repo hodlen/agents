@@ -41,6 +41,8 @@ def main() -> None:
     # that undeclared upstream dependency available without sibling checkouts.
     subprocess.run([
         "uv", "tool", "install", "--python", ">=3.11",
+        # The installer, crapper and dryer use download(), removed in v2.
+        "--with", "tree-sitter-language-pack>=1.22.1,<2",
         "--with-executables-from", packages["crapper"],
         "--with-executables-from", packages["dryer"], packages["mutator"],
     ], check=True)
@@ -52,9 +54,10 @@ def main() -> None:
         "t.download(['python', 'java', 'go', 'typescript', 'tsx', 'javascript', 'rust', 'clojure'])",
     ], check=True)
 
-    def write_if_changed(path: Path, content: str) -> None:
-        if path.exists() and path.read_text(encoding="utf-8") == content:
-            return
+    def write_if_changed(path: Path, content: str, *, replace_symlink: bool = False) -> None:
+        if not (replace_symlink and path.is_symlink()):
+            if path.exists() and path.read_text(encoding="utf-8") == content:
+                return
         path.parent.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
             output.write(content)
@@ -77,7 +80,7 @@ def main() -> None:
     ignore_path = ignore_path.resolve()
     ignored = ignore_path.read_text(encoding="utf-8") if ignore_path.exists() else ""
     # Tool metrics and the coverage reports they read stay out of status, commits,
-    # and the cleanup gate's line count.
+    # and the checkpoint hook's line count.
     missing = [
         pattern for pattern in ("/.metrics/", "/.coverage", "/target/coverage/")
         if pattern not in ignored.splitlines()
@@ -95,7 +98,8 @@ def main() -> None:
     # Codex reports file edits as apply_patch; newer versions also match them as Edit or Write.
     edits = "Edit|Write|MultiEdit|apply_patch"
     hook_events = {
-        "cleanup-gate.sh": {"PostToolUse": f"{edits}|Bash|Skill|Read", "UserPromptSubmit": "", "Stop": ""},
+        "cleanup-gate.sh": {},  # Remove registrations under the retired name.
+        "checkpoint.sh": {"PostToolUse": f"{edits}|Skill", "UserPromptSubmit": "", "Stop": ""},
         "ledger-echo.sh": {"PostToolUse": edits, "Stop": ""},
     }
 
@@ -156,6 +160,7 @@ def main() -> None:
 
     config_path = user_dir / ".codex/config.toml"
     config = tomlkit.parse(config_path.read_text(encoding="utf-8") if config_path.exists() else "")
+    config.setdefault("features", tomlkit.table())["omit_skill_descriptions"] = False
     sandbox = config.setdefault("sandbox_workspace_write", tomlkit.table())
     roots = sandbox.setdefault("writable_roots", tomlkit.array())
     if str(state) not in roots:
@@ -173,13 +178,22 @@ def main() -> None:
     link(repo / "AGENTS.md", user_dir / ".claude/CLAUDE.md")
     link(repo / "AGENTS.md", user_dir / ".codex/AGENTS.md")
     for source in sorted((repo / "agents/codex").glob("*.toml")):
-        link(source, user_dir / ".codex/agents" / source.name)
+        # Codex refuses to follow symlinks when it opens a role.
+        write_if_changed(
+            user_dir / ".codex/agents" / source.name, source.read_text(encoding="utf-8"), replace_symlink=True,
+        )
     link(repo / "settings/codex-deny.rules", user_dir / ".codex/rules/coding-prompts.rules")
+    # Retire only skill links installed by this checkout.
+    for root, source in ((".claude", "cleanup"), (".agents", "cleanup"), (".agents", ".portable/code-review")):
+        previous = repo / "skills" / source
+        installed = user_dir / root / "skills" / previous.name
+        if installed.is_symlink() and installed.readlink() == previous:
+            installed.unlink()
     for source in sorted((repo / "skills").iterdir()):
         if source.is_dir() and not source.name.startswith("."):
             link(source, user_dir / ".claude/skills" / source.name)
             link(source, user_dir / ".agents/skills" / source.name)
-    for source in sorted((repo / "skills/.portable").iterdir()):
+    for source in sorted((repo / "skills/.portable").glob("*")):
         if source.is_dir() and not source.name.startswith("."):
             link(source, user_dir / ".agents/skills" / source.name)
     for source in sorted((repo / "commands").glob("*")):
