@@ -183,13 +183,13 @@ Explorers and reviewers are read-only. **Start independent reviews without conve
 
 Workers write only in assigned scratch. Include relevant user edits in ordinary baselines. Require patches against the supplied baseline, including new files, reasons, checks and blockers.
 
-Verify findings before use or relay. Check patches against briefs and contracts. Run `git apply --check` before `git apply`. Preserve user changes and manage conflicts. Pause affected work if unsafe.
+Verify findings before use or relay. Check patches against briefs and contracts. Run `git apply --check` before `git apply`. Preserve user changes, manage conflicts and verify the end result. Pause affected work if unsafe.
 
 ## Tools
 
 Run short, plain commands from the current directory in the project environment. Prefer repository scripts. Avoid global installs and large throwaway scripts.
 
-Git inspection and worktree creation, including branches and metadata are allowed. Apart from worktree-only patch application, leave other Git mutations to the user.
+Git inspection, worktree creation and worktree-only patch application are allowed. Leave other Git mutations to the user unless explicitly authorized.
 
 Create or update PRs and external artifacts only on explicit request.
 

@@ -138,6 +138,7 @@ def main() -> None:
     denied = default_if_null(permissions, "deny", [])
     if not isinstance(denied, list):
         raise TypeError("permissions.deny must be an array")
+    denied[:] = [rule for rule in denied if rule != "Bash(git apply:*)"]
     for rule in json.loads((repo / "settings/claude-deny.json").read_text(encoding="utf-8")):
         if rule not in denied:
             denied.append(rule)

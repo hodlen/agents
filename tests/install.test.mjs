@@ -50,6 +50,7 @@ test('a second install in an unrefreshed shell completes with the same files', {
     hooks: { Stop: [{ matcher: '', hooks: [{ type: 'command', command: '/moved/agents/hooks/checkpoint.sh' }] }] },
   }));
   await writeFile(join(home, '.claude/settings.json'), JSON.stringify({
+    permissions: { deny: ['Bash(git apply:*)', 'Bash(git apply --cached *)'], allow: ['Bash(git status)'] },
     hooks: {
       SessionStart: [{ matcher: '', hooks: [{ type: 'command', command: staleGate }] }],
       PostToolUse: [
@@ -103,6 +104,11 @@ test('a second install in an unrefreshed shell completes with the same files', {
   assert.equal(await readlink(custom), '/another/checkout/skills/cleanup');
 
   const settings = JSON.parse(afterFirst[0]);
+  const { deny, allow } = settings.permissions;
+  assert.ok(!deny.includes('Bash(git apply:*)'), 'the old blanket deny blocks worktree patches');
+  assert.ok(deny.includes('Bash(git apply --cached *)'), 'keep narrower user restrictions');
+  assert.ok(deny.includes('Bash(git add:*)'), 'keep staging under user control');
+  assert.deepEqual(allow, ['Bash(git status)'], 'removing a deny must preserve existing approvals');
   const stop = settings.hooks.Stop.flatMap(group => group.hooks.map(hook => hook.command));
   assert.ok(stop.includes('/usr/bin/true'));
   assert.ok(settings.hooks.Stop.some(group => group.matcher === 'kept-empty'));

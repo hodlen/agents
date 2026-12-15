@@ -10,7 +10,6 @@
   "Bash(git revert:*)",
   "Bash(git stash:*)",
   "Bash(git clean:*)",
-  "Bash(git apply:*)",
   "Bash(git am:*)",
   "Bash(git pull:*)",
   "Bash(git push:*)",

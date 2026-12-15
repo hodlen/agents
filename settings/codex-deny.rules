@@ -13,44 +13,45 @@ prefix_rule(
             "revert",
             "stash",
             "clean",
-            "apply",
             "am",
             "pull",
             "push",
         ],
     ],
     decision = "forbidden",
-    justification = "Git is inspection-only; the user must perform mutations.",
+    justification = "Leave this Git operation to the user.",
+    match = ["git add file", "git commit -m update", "git push"],
+    not_match = ["git apply --check -- worker.patch", "git apply -- worker.patch"],
 )
 
 prefix_rule(
     pattern = ["git", "fetch", "--prune"],
     decision = "forbidden",
-    justification = "Git is inspection-only; the user must update remote-tracking refs.",
+    justification = "Leave pruning remote-tracking refs to the user.",
 )
 
 prefix_rule(
     pattern = ["git", "branch", ["-d", "-D"]],
     decision = "forbidden",
-    justification = "Git is inspection-only; the user must delete branches.",
+    justification = "Leave branch deletion to the user.",
 )
 
 prefix_rule(
     pattern = ["git", "tag", "-d"],
     decision = "forbidden",
-    justification = "Git is inspection-only; the user must delete tags.",
+    justification = "Leave tag deletion to the user.",
 )
 
 prefix_rule(
     pattern = ["git", "remote", "remove"],
     decision = "forbidden",
-    justification = "Git is inspection-only; the user must remove remotes.",
+    justification = "Leave remote removal to the user.",
 )
 
 prefix_rule(
     pattern = ["git", "-C"],
     decision = "forbidden",
-    justification = "Run read-only Git commands from the repository working directory.",
+    justification = "Run Git commands from the repository working directory.",
 )
 
 prefix_rule(
