@@ -77,7 +77,7 @@ def main() -> None:
     ignore_path = ignore_path.resolve()
     ignored = ignore_path.read_text(encoding="utf-8") if ignore_path.exists() else ""
     # Tool metrics and the coverage reports they read stay out of status, commits,
-    # and the cleanup gate's line count.
+    # and the checkpoint hook's line count.
     missing = [
         pattern for pattern in ("/.metrics/", "/.coverage", "/target/coverage/")
         if pattern not in ignored.splitlines()
@@ -95,7 +95,8 @@ def main() -> None:
     # Codex reports file edits as apply_patch; newer versions also match them as Edit or Write.
     edits = "Edit|Write|MultiEdit|apply_patch"
     hook_events = {
-        "cleanup-gate.sh": {"PostToolUse": f"{edits}|Bash|Skill|Read", "UserPromptSubmit": "", "Stop": ""},
+        "cleanup-gate.sh": {},  # Remove registrations under the retired name.
+        "checkpoint.sh": {"PostToolUse": f"{edits}|Skill", "UserPromptSubmit": "", "Stop": ""},
         "ledger-echo.sh": {"PostToolUse": edits, "Stop": ""},
     }
 
@@ -175,11 +176,17 @@ def main() -> None:
     for source in sorted((repo / "agents/codex").glob("*.toml")):
         link(source, user_dir / ".codex/agents" / source.name)
     link(repo / "settings/codex-deny.rules", user_dir / ".codex/rules/coding-prompts.rules")
+    # Retire only skill links installed by this checkout.
+    for root, source in ((".claude", "cleanup"), (".agents", "cleanup"), (".agents", ".portable/code-review")):
+        previous = repo / "skills" / source
+        installed = user_dir / root / "skills" / previous.name
+        if installed.is_symlink() and installed.readlink() == previous:
+            installed.unlink()
     for source in sorted((repo / "skills").iterdir()):
         if source.is_dir() and not source.name.startswith("."):
             link(source, user_dir / ".claude/skills" / source.name)
             link(source, user_dir / ".agents/skills" / source.name)
-    for source in sorted((repo / "skills/.portable").iterdir()):
+    for source in sorted((repo / "skills/.portable").glob("*")):
         if source.is_dir() and not source.name.startswith("."):
             link(source, user_dir / ".agents/skills" / source.name)
     for source in sorted((repo / "commands").glob("*")):

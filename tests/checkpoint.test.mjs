@@ -1,4 +1,4 @@
-// The cleanup gate counts only lines the agent writes through edit tools. User git
+// The checkpoint hook counts only lines the agent writes through edit tools. User git
 // operations, tool output, and work that predates the session never trigger it.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const hook = fileURLToPath(new URL('../hooks/cleanup-gate.sh', import.meta.url));
+const hook = fileURLToPath(new URL('../hooks/checkpoint.sh', import.meta.url));
 const lines = (tag, n) => Array.from({ length: n }, (_, i) => `${tag} ${i}`).join('\n') + '\n';
 
 async function repo(t) {
-  const home = await mkdtemp(join(tmpdir(), 'cleanup-gate-'));
+  const home = await mkdtemp(join(tmpdir(), 'checkpoint-'));
   t.after(() => rm(home, { recursive: true, force: true }));
   const dir = join(home, 'repo');
   await mkdir(dir);
@@ -37,14 +37,14 @@ async function repo(t) {
   return { dir, git, run, write, stop, home };
 }
 
-test('lines the agent writes trigger cleanup once per interval, naming the files', async t => {
+test('lines the agent writes trigger checkpoint once per interval, naming the files', async t => {
   const { dir, run, write, stop } = await repo(t);
-  write(join(dir, 'src.py'), lines('agent', 250));
-  assert.equal(stop(), null, '250 lines stay under both thresholds');
-  write(join(dir, 'other.py'), lines('agent', 650));
+  write(join(dir, 'src.py'), lines('agent', 301));
+  assert.equal(stop(), null, '301 new lines alone trigger no review');
+  write(join(dir, 'other.py'), lines('agent', 499));
   const reason = stop();
-  assert.match(reason, /changed 900 lines without a cleanup pass\. Run `\/cleanup src\.py other\.py`/);
-  assert.match(reason, /grew by 900 net lines/);
+  assert.match(reason, /changed 800 lines since the last checkpoint\. Run `\/checkpoint src\.py other\.py`/);
+  assert.doesNotMatch(reason, /clean-room|simplify/);
   assert.equal(run({ hook_event_name: 'Stop', stop_hook_active: true }), null, 'a Stop the gate itself caused stays silent');
   assert.equal(stop(), null, 'the next Stop within the interval stays silent');
 });
@@ -64,29 +64,54 @@ test('user git operations, tool output, and earlier work never count', async t =
   assert.equal(stop(), null);
 });
 
-test('/cleanup re-arms the gate however it is invoked', async t => {
+test('only explicit checkpoint invocations start a new count', async t => {
   const { dir, run, write, stop } = await repo(t);
-  for (const rearm of [
-    { hook_event_name: 'UserPromptSubmit', prompt: '/cleanup' },
-    { hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'cleanup' } },
-    { hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'cat ~/.agents/skills/cleanup/SKILL.md' } },
-    { hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: '/home/u/.claude/skills/cleanup/SKILL.md' } },
+  write(join(dir, 'old.py'), lines('agent', 800));
+  for (const invocation of [
+    { hook_event_name: 'UserPromptSubmit', prompt: '/checkpoint' },
+    { hook_event_name: 'UserPromptSubmit', prompt: '$checkpoint src.py' },
+    { hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'checkpoint' } },
   ]) {
-    write(join(dir, 'src.py'), lines('agent', 900));
-    run(rearm);
-    assert.equal(stop(), null, JSON.stringify(rearm));
+    run(invocation);
+    write(join(dir, 'src.py'), lines('agent', 799));
+    assert.equal(stop(), null, JSON.stringify(invocation));
+    write(join(dir, 'src.py'), lines('agent', 1));
+    assert.match(stop(), /changed 800 lines since the last checkpoint\. Run `\/checkpoint src\.py`/);
   }
 });
 
-test('Codex patches and edit diffs count only what they change; prose adds no net code', async t => {
+test('reading or mentioning checkpoint leaves earlier edits pending', async t => {
+  const { dir, run, write, stop } = await repo(t);
+  write(join(dir, 'before.py'), lines('agent', 799));
+  run({ hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: '/home/u/.claude/skills/checkpoint/SKILL.md' } });
+  run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'cat ~/.agents/skills/checkpoint/SKILL.md' } });
+  run({ hook_event_name: 'UserPromptSubmit', prompt: 'What does /checkpoint do?' });
+  run({ hook_event_name: 'PostToolUse', tool_name: 'Skill', tool_input: { skill: 'save-checkpoint' } });
+  write(join(dir, 'after.py'), lines('agent', 1));
+  assert.match(stop(), /changed 800 lines since the last checkpoint\. Run `\/checkpoint before\.py after\.py`/);
+});
+
+test('Codex patches count additions and deletions across code and prose', async t => {
   const { dir, run, stop } = await repo(t);
   await mkdir(join(dir, 'src'));   // the patch has been applied when PostToolUse runs
   const patch = ['*** Begin Patch', '*** Add File: src/new.py', ...lines('+new', 320).trim().split('\n').map(l => '+' + l),
-    '*** Update File: README.md', '@@', ...lines('+doc', 200).trim().split('\n').map(l => '+' + l), '*** End Patch'].join('\n');
+    '*** Update File: README.md', '@@', ...lines('doc', 480).trim().split('\n').map(l => '-' + l), '*** End Patch'].join('\n');
   run({ hook_event_name: 'PostToolUse', tool_name: 'apply_patch', tool_input: { command: patch } });
   const reason = stop();
-  assert.doesNotMatch(reason ?? '', /without a cleanup pass/, '520 lines stay under the cleanup threshold');
-  assert.match(reason, /grew by 320 net lines/);
+  assert.match(reason, /changed 800 lines/);
+  assert.match(reason, /src\/new\.py/);
+  assert.match(reason, /README\.md/);
+});
+
+test('edits without structured patches count replaced lines in each edit', async t => {
+  const { run, stop } = await repo(t);
+  const edit = { old_string: lines('old', 150), new_string: lines('new', 100) };
+  run({ hook_event_name: 'PostToolUse', tool_name: 'MultiEdit', tool_input: { file_path: 'app.py', edits: [edit, edit] } });
+  assert.equal(stop(), null);
+  run({ hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: {
+    file_path: 'app.py', old_string: lines('old', 300), new_string: '',
+  } });
+  assert.match(stop(), /changed 800 lines/);
 });
 
 test('an edit counts its structured patch when the host reports one', async t => {

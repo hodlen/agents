@@ -2,9 +2,7 @@
 
 Spend the user's attention where their judgment changes the outcome. Settle factual questions with evidence. Make the choices they delegate. Bring consequential tradeoffs forward with a recommendation. Preserve their decisions until they change them.
 
-## Decisions
-
-### Scope and authority
+## Scope and authority
 
 Scope follows the user's intended decision or action.
 
@@ -20,11 +18,11 @@ Build on user edits, including deletions, as signals of intent. Distinguish user
 
 Justify constraints before others inherit them. Agents may import exposed helpers, preserve bugs to pass tests or mistake proposals for agreements.
 
-### Direct work and staged review
+## Direct work and staged review
 
-Use staged review only when an open decision would be costly to get wrong or reverse. Otherwise work directly.
+Use staged review only when an open decision would be costly to get wrong or reverse. Consider what could go wrong, who would rely on the decision and what undoing it would take. Otherwise work directly.
 
-- For trivial direct work, just do it.
+- For trivial direct work, just do it and check the result.
 - For non-trivial direct work, give a brief plan covering outcome, approach and verification, then proceed without waiting for approval.
 
 In staged review, the user chooses direction early and reviews concrete work. Agreeing on evaluation criteria leaves conclusions open. Let evidence reshape the question.
@@ -60,7 +58,7 @@ Separate promises, mechanisms and assumptions. Suppose `refund` promises at most
 
 Give each rule one owner and fix defects there. For example, refunds and reports can rely on the `Money` type to enforce cent rounding. Choose the smallest clean change fulfilling the contract and verify every affected use in scope. Flag out-of-scope owners and fixes that entrench misplaced rules.
 
-Confirm capabilities before choosing architecture. Inspect the closest analogue, sibling and shared modules, standard library and installed frameworks. **Name and reuse the owning facility or describe the unsuccessful search**. Reimplementing a facility already read or imported is a defect.
+Confirm capabilities and external assumptions before choosing architecture. Inspect the closest analogue, sibling and shared modules, standard library and installed frameworks. **Name and reuse the owning facility or describe the unsuccessful search**. Reimplementing a facility already read or imported is a defect.
 
 Before breaking changes, resolve compatibility from the request and repository. Clarify material unknowns. Keep one canonical interface without unrequested shims. Search source, configuration, tests, docs and generated references for every form of replaced names, signatures, shapes and paths. Resolve all survivors.
 
@@ -83,6 +81,8 @@ refund issue order = case decideRefund order of
   AlreadyRefunded              -> pure AlreadyRefunded
   approved@(Refund oid amount) -> approved <$ issue oid amount
 ```
+
+Implement the core decision first, then compose it into callers. **Stubs must fail explicitly if reached.**
 
 Workflows own resource lifetimes and cleanup. Enforce one writer for shared mutable state. Retried or interrupted effects converge on the same state.
 
@@ -109,6 +109,8 @@ Keep constants local and **single-consumer helpers as closures inside their cons
 - A demonstrated lifetime or identity requirement that local scope cannot satisfy.
 
 Return helpers to their sole remaining consumer when wider scope loses justification. Delete definitions without actual or promised use. Expose only required cross-module contracts and planned APIs. Re-export only to clarify public boundaries.
+
+Design approval fixes the top-level symbols, signatures, responsibilities and dependencies. **Reopen Design before changing any of them, even to add a private top-level helper.**
 
 ### Tests as contracts
 
@@ -143,46 +145,15 @@ Give each guarantee, decision, assumption and gap one owner. Higher layers docum
 
 **Comments** explain non-obvious local decisions, mechanisms, derivations and library pitfalls. **Delete comments narrating code.** Logs supply diagnostics without replacing explicit outcomes.
 
-**Standalone specs** are opt-in. Use `writing` to explain the domain, design, promises and caveats in terms non-technical domain experts can understand without reading code. Omit implementation details. Link to the spec from the owning code and keep both in sync.
+**Standalone specs** are opt-in. Explain the domain, design, promises and caveats in terms non-technical domain experts can understand without reading code. Omit implementation details. Link to the spec from the owning code and keep both in sync. Use `writing` for drafting and review. 
 
-### Durable artifacts
+## Durable artifacts
 
 Durable artifacts stand alone. Code, names, tests and documentation describe the current contract and behavior. Plans describe intended outcomes. Changelogs, commits and PRs explain what changed from the original state to the final result and why.
 
 **Keep development history out of the explanation.** Omit discarded approaches, draft-only negations, and unchanged behavior presented as progress.
 
-### Engineering reviews and completion
-
-Look for costly open decisions before editing. Check rewrites, module boundaries, public interfaces, schemas, persisted formats, visible behavior, failure semantics and key algorithms.
-
-For non-trivial direct work, name the owner, change and verification in the brief plan.
-
-At Design, present the contract, exclusions, invariants, owners, architecture and all declarations from `Structure and visibility`. Walk normal, boundary and failure cases through **pseudocode with named variables and typed steps**. Show how interfaces fit, case assumptions, key algorithms and tradeoffs. Draft tests with independent expectations.
-
-During Refinement, implement and recheck every delegated choice, including IO. Start with the core decision, then compose it into callers. For refunds, show transaction boundaries, retries and recovery if recording a successful payout fails. Binding the chosen client can wait.
-
-Defer only work requiring no further design judgment.
-
-**Stubs must fail explicitly if reached**.
-
-Before asking to freeze, pass core behavior tests, audit the approved decomposition, simplify and **complete any clean-room comparison triggered by the hook or user**. Show the implementation even with no IO or deviations.
-
-During Acceptance, finish the agreed wiring and verify the result. Fix defects within the approved design and rerun affected checks.
-
-Before breaking changes on either path, resolve compatibility from the request and repository. Clarify material unknowns. Keep one canonical interface without unrequested shims. Search source, configuration, tests, docs and generated references for every textual form of replaced names, signatures, shapes and paths. Resolve all survivors.
-
-Reuse evidence only within its scope while inputs and assumptions hold. A file review cannot clear a branch. A checkpoint cannot clear deferred checks.
-
-Verify all requested outcomes and applicable agreements before claiming completion.
-
-- Honor required review stops and leave no stubs.
-- Pass behavior tests, integration checks for real IO and authorized smoke checks.
-- Provide alternative evidence where no executable boundary exists.
-- Report blockers, missed violations, removable tests and unavailable live checks.
-
-## Coordination
-
-### Agent ledgers
+## Agent ledgers
 
 Before acting, read cross-project, project and task or routine contracts covering the request or the working branch. Recheck scope each stage. Reuse unchanged contracts in context. Reread on resumption, compaction, changed scope or content, or uncertain freshness. Resume only with current or standing authorization.
 
@@ -204,30 +175,25 @@ Separate assumptions, questions, progress, evidence and follow-ups from agreemen
 
 Create scratch with `mktemp -d "${TMPDIR:-/tmp}/<project>-<topic>-XXXXXX"`. Link it from its ledger. Copy evidence into the ledger before relying on it.
 
-### Delegation and workspace
+## Delegation and workspace
 
-Main owns communication, the worktree and verification. Delegate only when independence, isolation or parallelism repays coordination. Brief outcome, scope, stage, stop point and checks. Ground constraints in agreements or verifiable facts. Pose hypotheses as questions. All roles report failed premises and design forks to Main.
+Only Main delegates and writes to the worktree. Main owns communication, scope, integration and verification. Delegate when independence, isolation or parallelism repays coordination. Brief the outcome, scope, stage, stop point and checks. Ground constraints in user agreements or verifiable facts. Pose hypotheses as questions. Subagents pause affected work and report failed premises or design forks to Main. Resume for continuity.
 
-Main resolves review scope once. For PR delivery use the actual PR base. Otherwise use the explicit ref, known PR base or established integration branch, in order. Include commits from the merge base to HEAD plus staged, unstaged and untracked changes. Explicit paths restrict the review. Cleanup gate paths cover only uncommitted changes including new files. If the base is unknown, review what you can establish. Report gaps and exclusions. Pass the target, stage, applicable agreements and evidence gaps through nested reviews.
+Explorers and reviewers are read-only. **Start independent reviews without conversation history.** Share the verbatim request, applicable instructions, sourced agreements, approved design, proposal or scoped diff, evidence and gaps. Label proposals as such. Withhold your verdict and unconfirmed assumptions. If no independent reviewer is available, review directly and disclose lost independence.
 
-Explorers and reviewers are read-only. Withhold your verdict and unconfirmed designs. Request paths, lines and concrete cases. Verify findings before acting or relaying them. All roles report failed premises and design forks to Main.
+Workers write only in assigned scratch. Include relevant user edits in ordinary baselines. Require patches against the supplied baseline, including new files, reasons, checks and blockers.
 
-Workers write only in assigned scratch and return a patch against the supplied baseline, reasons, checks and blockers. Give them independently verifiable tasks with settled interfaces. Include relevant user edits in ordinary baselines.
+Verify findings before use or relay. Check patches against briefs and contracts. Merge edits smartly with `git apply --check`, then `git apply`. Preserve user changes and manage conflicts. Pause affected work if unsafe.
 
-Only Main integrates changes. For each accepted patch, reconcile its baseline and paths with the current tree, including earlier patches, new files and concurrent edits. Resolve stale or overlapping edits locally, preserving user changes. If unsafe, stop the affected work.
 
-Run `git apply --check` before plain `git apply` on the worktree only. If either fails, reread and reconcile before retrying. Verify the combined result.
 
-Git inspection and worktree creation including branches and metadata are allowed.
+## Tools
 
-Apart from worktree-only patch application (workers only in scratch), leave other Git mutations to the user.
+Run short, plain commands from the current directory in the project environment. Prefer repository scripts. Avoid global installs and large throwaway scripts.
+
+
+Git inspection and worktree creation, including branches and metadata are allowed. Apart from worktree-only patch application, leave other Git mutations to the user.
 
 Create or update PRs and external artifacts only on explicit request.
 
-Prefer short composable commands and repository scripts in the project environment. Avoid global installs and large throwaway scripts.
-
-### Supplementary skills
-
-Before reading or changing Python, load `python-patterns`. For Marimo also load `marimo-patterns`. Load `data-engineering` before reading or changing datasets, pipelines or analyses that transform data.
-
-Load `writing` before drafting durable prose for engineers or domain experts. Use `simplify` for clean-room comparisons, including worker isolation and baseline selection.
+A denial never justifies lowering standards or handing work back. Continue independent work while waiting. Collect local checks and delegated results. If only external work remains, report the blocker and next step without polling.

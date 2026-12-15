@@ -1,6 +1,6 @@
 ---
 name: marimo-patterns
-description: Python-to-Marimo mapping, setup, reload-free data/view separation, view routing, verification, and caveats for Marimo notebooks. Use alongside python-patterns.
+description: "Load alongside python-patterns before reading or changing Marimo notebooks. Covers cell dependencies, reactivity, data and view separation, routing and verification."
 ---
 
 # Marimo Notebook Patterns

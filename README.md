@@ -17,17 +17,18 @@ The installer links instructions and skills, merges user settings and hooks, and
 ## Contents
 
 - [AGENTS.md](AGENTS.md): shared coding principles and workflow.
-- [skills/](skills/): review, cleanup, simplification, and language-specific guidance.
-- [hooks/](hooks/) and [settings/](settings/): cleanup checks, ledger contract echoes, and agent permissions.
+- [skills/](skills/): stage reviews, verification, and language-specific guidance.
+- [hooks/](hooks/) and [settings/](settings/): checkpoint reminders, ledger contract echoes, and agent permissions.
 
 ## Skills
 
 | Skill | Purpose |
 | --- | --- |
 | [html-plan](skills/html-plan/SKILL.md) | Build an interactive implementation plan with concrete examples and decisions to review. |
-| [simplify](skills/simplify/SKILL.md) | Simplify within scope while preserving behavior. Compare independent implementations when triggered. |
-| [code-review](skills/.portable/code-review/SKILL.md) | Independently check behavior and design against agreements. Report concrete counterexamples without editing. |
-| [cleanup](skills/cleanup/SKILL.md) | Fill missing contract, test, simplification, and artifact checks before delivery or at a checkpoint. |
+| [checkpoint](skills/checkpoint/SKILL.md) | Prepare a design, implementation or delivery for review. Combine the checks still needed. |
+| [audit](skills/audit/SKILL.md) | Independently challenge a proposal or change against its contract and report counterexamples. |
+| [simplify](skills/simplify/SKILL.md) | Compare simpler designs, tests and implementations. Apply authorized simplifications. |
+| [verify](skills/verify/SKILL.md) | Check assumptions, run behavioral and integration checks, and investigate surviving mutations. |
 | [ship](skills/ship/SKILL.md) | Create or continue a PR, run reviews, and resolve feedback and CI; merge only with approval. |
 | [python-patterns](skills/python-patterns/SKILL.md) | Handle Python helper scope, compatibility, cached resource lifetimes, and pandas behavior. |
 | [marimo-patterns](skills/marimo-patterns/SKILL.md) | Keep Marimo cell dependencies, state, display, and notebook execution correct. |

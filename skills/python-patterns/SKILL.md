@@ -1,6 +1,6 @@
 ---
 name: python-patterns
-description: Python-specific compatibility, pandas, effect parameters, tests.
+description: "Load before reading or changing Python. Covers helper scope, compatibility, pandas, effect parameters and testing."
 ---
 
 # Python Patterns

@@ -1,6 +1,6 @@
 ---
 name: ship
-description: "Create or continue a PR, review it alongside CI and resolve feedback. Squash-merge only with approval for that PR."
+description: "Use on an explicit request to open or continue a PR, review it alongside CI and resolve feedback. Merge only with approval for that PR."
 ---
 
 # Ship
@@ -15,7 +15,7 @@ Reuse the open PR or run `gh pr create`. Report its URL. Follow recent title con
 
 ## Run local review alongside CI and feedback
 
-**Local review.** Give one fresh read-only reviewer the full PR for `code-review`. In parallel, run `cleanup` only for gaps in existing evidence, with a second reviewer if needed. Main verifies findings, integrates fixes and rechecks affected evidence and artifacts.
+**A PR always requires a fresh `audit` of the full diff.** Run it as part of one delivery `checkpoint` alongside CI. Include any outstanding simplification in that review and fill verification gaps in parallel.
 
 If a published public contract breaks and the repository documents external consumers, search non-archived consumer repositories with `gh search code --owner <org> "<symbol>"`. Ask if eligibility is uncertain. Report confirmed impact and coordination in the PR. Leave consumer repositories untouched.
 
@@ -23,7 +23,7 @@ If a published public contract breaks and the repository documents external cons
 
 ## Merge only the reviewed result
 
-Meet `Tests as contracts` and `Engineering reviews and completion` and obtain PR-specific approval. Never merge or arm `--auto` with uncommitted or unpushed fixes or open verified findings. Recheck the final diff and description.
+Confirm delivery checks passed for the final diff. Obtain PR-specific approval. Never merge or arm `--auto` with uncommitted or unpushed fixes or open verified findings. Recheck the final diff, description and changed artifacts under `Documentation` and `Durable artifacts`.
 
 Use the repository default, PR body or a concise summary for readable squash history. Preserve useful references, simplify Markdown and omit model attribution including `Co-authored-by`. Show title or body overrides when asking whether to merge now, arm auto-merge or leave open. Pass approved overrides via `--subject` and `--body-file`.
 
