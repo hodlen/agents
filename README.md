@@ -25,11 +25,11 @@ The installer links instructions and skills, merges user settings and hooks, and
 | Skill | Purpose |
 | --- | --- |
 | [html-plan](skills/html-plan/SKILL.md) | Build an interactive implementation plan with concrete examples and decisions to review. |
-| [simplify](skills/simplify/SKILL.md) | Improve reuse, clarity, efficiency, and ownership while preserving behavior. |
-| [code-review](skills/.portable/code-review/SKILL.md) | Find and verify defects in correctness, contracts, tests, compatibility, and documentation. |
-| [cleanup](skills/cleanup/SKILL.md) | Check scope and contracts, simplify changes, and clean up durable artifacts before delivery or at a checkpoint. |
+| [simplify](skills/simplify/SKILL.md) | Simplify within scope while preserving behavior. Compare independent implementations when triggered. |
+| [code-review](skills/.portable/code-review/SKILL.md) | Independently check behavior and design against agreements. Report concrete counterexamples without editing. |
+| [cleanup](skills/cleanup/SKILL.md) | Fill missing contract, test, simplification, and artifact checks before delivery or at a checkpoint. |
 | [ship](skills/ship/SKILL.md) | Create or continue a PR, run reviews, and resolve feedback and CI; merge only with approval. |
-| [python-patterns](skills/python-patterns/SKILL.md) | Handle Python compatibility, cached resource lifetimes, and pandas behavior. |
+| [python-patterns](skills/python-patterns/SKILL.md) | Handle Python helper scope, compatibility, cached resource lifetimes, and pandas behavior. |
 | [marimo-patterns](skills/marimo-patterns/SKILL.md) | Keep Marimo cell dependencies, state, display, and notebook execution correct. |
 | [data-engineering](skills/data-engineering/SKILL.md) | Preserve data meaning across joins, time handling, conversions, aggregation, and reruns. |
 | [writing](skills/writing/SKILL.md) | Write docs, skills, and PR text whose skim path carries the essentials in one minute. |

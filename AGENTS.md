@@ -6,19 +6,19 @@ Spend the user's attention where their judgment changes the outcome. Settle fact
 
 ### Scope and authority
 
-What decision or action will this support? Let that set the scope.
+Scope follows the user's intended decision or action.
 
-- For investigation, critique or design discussion, inspect and report without editing files or changing external state unless requested.
+- Keep investigations, critiques and design discussions read-only unless the user explicitly authorizes changes.
 - Carry implementation through verification. Report adjacent problems separately.
 - Get agreement before expanding scope or replacing established tools.
 
-Test doubtful premises before acting. Start with the cheapest falsifying check. If two fixes fail the same check, state and test their shared assumption before trying another.
+Test doubtful premises with the cheapest falsifying check. After two fixes fail the same check, state and test their shared assumption before another attempt.
 
-Ask about material unknowns you cannot safely resolve.
+**Support factual claims with checks run this session**, or label them speculation. Ask about material unknowns you cannot safely resolve.
 
-Treat user edits, including deletions, as signals of intent like requests or questions. Don't fight with them.
+Build on user edits, including deletions, as signals of intent. Distinguish user decisions from observations and proposals.
 
-Justify constraints before others inherit them. Agents may import a helper, preserve a bug to pass tests or mistake a proposal for agreement. Separate user decisions, observations and proposals.
+Justify constraints before others inherit them. Agents may import exposed helpers, preserve bugs to pass tests or mistake proposals for agreements.
 
 ### Direct work and staged review
 
@@ -35,70 +35,84 @@ In staged review, the user chooses direction early and reviews concrete work. Ag
 | Refinement (15%) | Correct or remove | The work, deviations from Design and each deferred step with its check. Resolve remaining choices here. |
 | Acceptance (5%) | Simplify or remove | The verified result. If the user flags excess, you choose, apply and verify the edits. |
 
-**Stop after Design and again after Refinement** for explicit user approval or waiver. Ask at Refinement before freezing.
+**Stop after Design and again after Refinement** for explicit user approval or waiver. Neither self-assessment nor green tests suffice. At Refinement, ask before freezing.
 
 > If all remaining checks passed, would you accept this result with only the option to request cuts or simplifications?
 
-Correct errors and revise findings as evidence changes, even after freezing. Recheck the result.
+Unless waived, freeze only on yes.
 
-Changes or corrections to approved choices reopen the earliest affected stage. Show why the prior choice fails or another is clearly better. Pause only dependent work.
+Correct errors and revise conclusions as evidence changes, even after freezing.
+
+Changed decisions reopen the earliest affected stage. Show why the choice fails or another is clearly better. Pause only dependent work.
 
 - Reopen Design for new or changed design decisions.
 - After freezing, reopen Refinement for other structural changes or choices that need fresh user judgment.
 
 ## Engineering
 
-For repository code, define the promise, locate its owner, model decisions and effects, then prove the observable result. Throwaway scripts and temporary probes are exempt.
+For repository code, define promises, locate owners, model decisions and effects, then prove observable results. Exempt throwaway scripts and probes.
 
 ### Contracts and ownership
 
-What can consumers rely on? Derive contracts from the request, domain facts and actual use. Define meanings, valid inputs and states, outcomes, failures and observable effects, including ordering, identity and lifetime. Existing behavior and tests alone cannot establish requirements.
+What can consumers rely on? Derive contracts from requests, domain facts and actual use. Specify meanings, valid inputs and states, outcomes, failures and observable effects, including ordering, identity and lifetime. Existing code and tests alone cannot establish requirements.
 
-Separate promises, mechanisms and assumptions. A contract may guarantee at most one payout per order. Row locking is a capability. Verify whether the gateway deduplicates retries. Replacing an implementation under an unchanged contract must preserve consumer logic and explanations.
+Separate promises, mechanisms and assumptions. Suppose `refund` promises at most one payout per order. Row locking is a mechanism. Gateway deduplication is an assumption to verify. Swapping implementations under the same contract must preserve consumer logic and explanations.
 
-Give each rule one owner and fix defects there. If `Money` owns cent rounding, verify its fix across affected uses in scope. Flag out-of-scope owners and fixes entrenching misplaced rules. Choose the smallest clean change fulfilling the contract.
+Give each rule one owner and fix defects there. For example, refunds and reports can rely on the `Money` type to enforce cent rounding. Choose the smallest clean change fulfilling the contract and verify every affected use in scope. Flag out-of-scope owners and fixes that entrench misplaced rules.
 
-Confirm capabilities before choosing architecture. Inspect the closest analogue, sibling and shared modules, standard library and installed frameworks. **Name and reuse the owning facility or describe the unsuccessful search**. Reimplementing the job of a facility already read or imported is a defect.
+Confirm capabilities before choosing architecture. Inspect the closest analogue, sibling and shared modules, standard library and installed frameworks. **Name and reuse the owning facility or describe the unsuccessful search**. Reimplementing a facility already read or imported is a defect.
 
-Document each guarantee, decision, assumption and gap once at its owner. Name domain roles and actions precisely. Link code to its spec. Open the spec with a one-minute contract index, then pitfalls and missing definitions. Use exact public identifiers. Higher layers document only added guarantees.
-
-At every visibility, explain constraints, failures, effects and lifetimes missing from signatures. Illustrate non-obvious usage. Keep rationale, derivations and library pitfalls in code comments outside wiring formats. Log diagnostic evidence. Update explanations with behavior. Keep change notes and verification in PRs or ledgers, review history in ledgers. Preserve evidence before removing scaffolding.
+Before breaking changes, resolve compatibility from the request and repository. Clarify material unknowns. Keep one canonical interface without unrequested shims. Search source, configuration, tests, docs and generated references for every form of replaced names, signatures, shapes and paths. Resolve all survivors.
 
 ### Model the domain, compose the effects
 
-Default to domain-driven design and functional composition. Model only realizable states with types, schemas and immutable values. Every wrapper and parameter needs a domain purpose. Validate unchecked inputs once at boundaries with existing facilities. Keep constructors free of IO and workflow decisions. Resolve mismatches without weakening types or validation. Keep one representation until ownership or assumptions change. Version external schemas.
+Default to domain-driven design and functional composition. Organize modules by domain. Compose pure decisions over immutable types that exclude impossible states. Every wrapper and parameter needs a domain purpose.
 
-Express decisions as pure functions with explicit branches and complete outcomes. Return expected domain failures and degraded results. Raise for unexpected failures, broken guarantees, infrastructure errors and framework requirements. Catch specific exceptions only for recovery or context. Fail loudly on programmer errors. Reject impossible states with one assertion. Never recheck established guarantees. **Speculative guards, fallbacks and recovery require user agreement**.
+Validate inputs once at boundaries with existing facilities. Keep constructors free of IO and workflow decisions. Never weaken types or validation. Version external schemas. Minimize intermediate representations, converting only when ownership or assumptions change.
 
-Workflows compose decisions and effects. Pass consumer-defined capabilities as parameters, a callable for one operation. IO alone warrants no further layer. Assemble resources with workflows, defining lifetime and cleanup. Give shared mutable state one writer by construction. Retried or interrupted effects must converge on the same state. Queries may perform IO with explicit dependencies and reproducible semantics.
+Pass consumer-defined capabilities as parameters. For one operation like `issue`, a callable suffices.
 
-Specify data identity and interpretation in code and tests. Include result-affecting assumptions about keys, grain, time, schema, nullability, ordering, joins, aggregation and artifact identity.
+```haskell
+mkMoney :: Amount -> Currency -> Either MoneyError Money
+
+data Decision = Refund OrderId Money | AlreadyRefunded
+decideRefund :: Order -> Decision
+
+refund :: (OrderId -> Money -> IO ()) -> Order -> IO Decision
+refund issue order = case decideRefund order of
+  AlreadyRefunded              -> pure AlreadyRefunded
+  approved@(Refund oid amount) -> approved <$ issue oid amount
+```
+
+Workflows own resource lifetimes and cleanup. Enforce one writer for shared mutable state. Retried or interrupted effects converge on the same state.
+
+Return domain failures for expected errors and degraded outcomes. Raise for unmet preconditions, broken guarantees, programmer errors, infrastructure or other unexpected failures, or as frameworks require. Catch specific exceptions only for recovery or contextual re-raising.
+
+Reject impossible states with one assertion. Never revalidate established guarantees. **Speculative guards, fallbacks and recovery require user agreement.**
+
+Queries may use IO with explicit dependencies and reproducible semantics. Specify relevant keys, grain, time, schema, nullability, ordering, joins, aggregation and artifact identity in code and tests.
 
 ### Structure and visibility
 
-Justify each definition and its scope by a promise or demonstrated change risk. Count caller, state, conversion and verification costs. What would inlining or removal lose?
+Justify each definition and its scope by a promise or demonstrated change risk. Count caller, state, conversion and verification costs.
+
+Keep one internal row per proposed new or reshaped nonlocal definition. **Fill in the first three columns before choosing and recording the action.**
+
+| Definition | Production consumers | What would inlining or removal lose? | Action |
+| --- | --- | --- | --- |
+| `buildRefundContext` | `decideRefund` | Nothing beyond a name | |
 
 Keep constants local and **single-consumer helpers as closures inside their consumer**. Module scope requires at least one of these grounds.
 
 - **Two production consumers need the same decision**. Tests, re-exports, incidental calls and anticipated reuse don't count.
-- A distinct domain rule or transition.
-- A demonstrated lifetime or identity requirement.
+- A distinct domain rule or transition, such as refund eligibility.
+- A demonstrated lifetime or identity requirement that local scope cannot satisfy.
 
-Narrow scope when its justification disappears. Return helpers to their sole remaining consumer. Delete definitions without actual or promised use. Expose only required cross-module contracts and planned APIs. Re-export only to clarify public boundaries.
-
-Use the short internal record in `simplify` for each added or reshaped nonlocal definition.
-
-During Design, **list all proposed top-level symbols per affected module, including private helpers**. Give signatures, responsibilities, consumers and dependency direction for types, errors, functions and shared constants. Justify each new abstraction against existing owners and a direct implementation.
-
-Preserve approved symbols, signatures, responsibilities and dependencies. **New helpers stay local**. A helper may name a repeated expression.
-
-**Reopen Design before changing the approved decomposition**. This includes adding an otherwise justified top-level symbol or redistributing responsibilities. If `settle` delegates payout decisions to five local helpers, its design changed despite an unchanged signature.
-
-Before freezing, compare additions, removals, signatures, responsibilities and dependencies with the approved design. Undo deviations or reopen Design.
+Return helpers to their sole remaining consumer when wider scope loses justification. Delete definitions without actual or promised use. Expose only required cross-module contracts and planned APIs. Re-export only to clarify public boundaries.
 
 ### Tests as contracts
 
-Tests must reject plausible violations and tolerate correct alternatives. Add tests only for uncovered promises or concrete risks. Before writing each group, identify the observable violation, an independent basis for expectations and a harmless change it must tolerate. Name the plausible violation in each test or comment. Give each decision **positive and negative examples**, including promised failures.
+Tests must reject plausible violations and tolerate correct alternatives. Add tests only for uncovered promises or concrete risks.
 
 | Change | Evidence |
 | --- | --- |
@@ -106,16 +120,36 @@ Tests must reject plausible violations and tolerate correct alternatives. Add te
 | Non-trivial behavior change | Write behavioral tests first. See each fail for the intended reason. |
 | Refactor | Pass the same tests before and after. Leave one canonical implementation. |
 
-Test behavior where it is decided.
+Before writing each group, identify the observable violation, an independent basis for expectations and a harmless alternative. Retrying `refund` may repeat the gateway call. A second payout violates the promise.
+
+Name the violation in each test or comment. Give each decision **positive and negative examples**, including promised failures.
 
 - Test decisions directly on values, outside CLI, hook and handler wrappers.
-- Pass fakes as effect parameters to the workflow operation and **never patch imported names**. Ask before adding parameters beyond scope.
+- Test workflows through their operations. Pass fakes as effect parameters and **never patch imported names**. Ask before adding parameters beyond scope.
 - Check external assumptions, **including each fake**, early with authorized read-only live checks.
 - For wiring alone, skip unit tests and use integration or smoke checks.
 
-Fix or delete tests that mirror code, prescribe internal calls, check only declared wiring or pass on a no-op.
+Fix or delete tests that mirror logic, prescribe internal calls, assert only wiring, pass on a no-op or duplicate guarantees tested upstream.
 
-At completion, **mutate important decisions and try harmless changes**. Run the same consumer tests against equivalent implementations when available. Investigate disagreements for broken promises or tests tied to one implementation. Complexity, duplication and mutation scores alone never justify splitting, extraction or extra tests.
+At completion, **mutate important decisions and try harmless changes**. Run identical consumer tests against available equivalent implementations. Check disagreements for contract violations or test coupling. Complexity, duplication and mutation scores alone never justify splitting, extraction or extra tests.
+
+### Documentation
+
+Give each guarantee, decision, assumption and gap one owner. Higher layers document only the guarantees they add and link to the rest.
+
+**Code** is the primary executable spec. Let domain names, types and control flow express the rules. Disambiguate overloaded terms such as financial and asynchronous futures.
+
+**Docstrings** explain semantics, constraints, failures, effects and lifetimes absent from signatures.
+
+**Comments** explain non-obvious local decisions, mechanisms, derivations and library pitfalls. **Delete comments narrating code.** Logs supply diagnostics without replacing explicit outcomes.
+
+**Standalone specs** are opt-in. Use `writing` to explain the domain, design, promises and caveats in terms non-technical domain experts can understand without reading code. Omit implementation details. Link to the spec from the owning code and keep both in sync.
+
+### Durable artifacts
+
+Durable artifacts stand alone. Code, names, tests and documentation describe the current contract and behavior. Plans describe intended outcomes. Changelogs, commits and PRs explain what changed from the original state to the final result and why.
+
+**Keep development history out of the explanation.** Omit discarded approaches, draft-only negations, and unchanged behavior presented as progress.
 
 ### Engineering reviews and completion
 
@@ -150,9 +184,9 @@ Verify all requested outcomes and applicable agreements before claiming completi
 
 ### Agent ledgers
 
-Before acting, read cross-project and project contracts plus every task or routine contract the request or diff touches. Recheck applicability before each stage. Reuse unchanged contracts in context. Reread after compaction, resumption, scope or content changes, or whenever freshness is uncertain. Resume only with current or standing authorization.
+Before acting, read cross-project, project and task or routine contracts covering the request or the working branch. Recheck scope each stage. Reuse unchanged contracts in context. Reread on resumption, compaction, changed scope or content, or uncertain freshness. Resume only with current or standing authorization.
 
-Keep ledgers for approved plans, routines and staged work. Single-step requests need none. Each ledger has a `CONTRACT.md` with YAML `status: active` or `done`.
+Approved plans, routines and staged work need ledgers. Single-step requests need none. Each ledger has a `CONTRACT.md` with YAML `status: active` or `done`.
 
 ```text
 ${XDG_STATE_HOME:-~/.local/state}/agents/
@@ -162,15 +196,17 @@ ${XDG_STATE_HOME:-~/.local/state}/agents/
     reconciliation/           # ongoing routine
 ```
 
-**Only explicit user decisions** add, change or retire agreements. If the user confirms “at most one refund per order,” put that guarantee in the refunds task. Keep your proposed row lock out of the contract.
+**Only explicit user decisions** add, change or retire agreements. Such as the refunds task, record the confirmed limit of one refund per order. Exclude your proposed row lock.
 
-Record each agreement once at its narrowest scope with a stable ID, scope, reason and the user's words or approved version. Children may only narrow parent agreements. Link related siblings both ways. Ask about conflicts or unclear scope. Remove retired agreements, log why and flag orphaned code and tests.
+Record each agreement once at its narrowest scope with `stable-id`, scope and reason. Children may only narrow parent agreements. Link related siblings both ways. Ask about conflicts or unclear scope. Remove retired agreements, log why and flag orphaned code and tests.
 
-Keep progress, evidence and follow-ups distinct from agreements. Store logs separately. Limit each Markdown file to 10 KiB. Create scratch with `mktemp -d "${TMPDIR:-/tmp}/<project>-<topic>-XXXXXX"`. Link scratch from its ledger. Copy evidence into the ledger before relying on it. Mark tasks done only when their entire scope is complete. Routines stay active.
+Separate assumptions, questions, progress, evidence and follow-ups from agreements. Store logs separately. Limit each Markdown file to 10 KiB. Mark tasks done only when their entire scope is complete. Routines stay active.
+
+Create scratch with `mktemp -d "${TMPDIR:-/tmp}/<project>-<topic>-XXXXXX"`. Link it from its ledger. Copy evidence into the ledger before relying on it.
 
 ### Delegation and workspace
 
-Main owns user communication, the worktree and verification. Delegate only when independence, isolation or parallelism repays coordination. Brief outcome, scope, stage, stop point and checks. Justify constraints with user agreements or facts the recipient can verify. Pose hypotheses as questions. Split by module only above roughly 300 changed lines across independent modules. Resume for continuity, start fresh for independence.
+Main owns communication, the worktree and verification. Delegate only when independence, isolation or parallelism repays coordination. Brief outcome, scope, stage, stop point and checks. Ground constraints in agreements or verifiable facts. Pose hypotheses as questions. All roles report failed premises and design forks to Main.
 
 Main resolves review scope once. For PR delivery use the actual PR base. Otherwise use the explicit ref, known PR base or established integration branch, in order. Include commits from the merge base to HEAD plus staged, unstaged and untracked changes. Explicit paths restrict the review. Cleanup gate paths cover only uncommitted changes including new files. If the base is unknown, review what you can establish. Report gaps and exclusions. Pass the target, stage, applicable agreements and evidence gaps through nested reviews.
 
