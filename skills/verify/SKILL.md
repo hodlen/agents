@@ -1,6 +1,6 @@
 ---
 name: verify
-description: "Use before relying on external capabilities or fakes, to establish core behavior and to verify delivery through mutation, integration and smoke checks."
+description: "Use for test coverage gaps, mutation testing, integration tests and smoke tests. Check external capabilities and fakes before relying on them, establish core behavior and verify delivery."
 ---
 
 # Verify

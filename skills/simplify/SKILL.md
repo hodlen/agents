@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: "Use to challenge the necessity of definitions, tests and abstractions, compare a requested clean-room implementation or apply authorized simplifications."
+description: "Use for code simplification and refactoring reviews. Challenge the need for definitions, tests and abstractions, flag dead, bloat or duplicated code, compare a requested clean-room implementation or apply authorized simplifications."
 ---
 
 # Simplify

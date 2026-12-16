@@ -1,6 +1,6 @@
 ---
 name: audit
-description: "Use for independent read-only review of a proposal or change against the request, agreements and approved design. Report concrete violations and evidence gaps."
+description: "Use for independent, read-only review like code review. Check the proposal or change against the request, agreements and approved design. Report concrete violations, regressions and evidence gaps."
 ---
 
 # Audit
