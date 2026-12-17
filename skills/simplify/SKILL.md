@@ -24,7 +24,7 @@ Use `--no-coverage` to omit coverage explicitly. If all functions show zero cove
 
 - **Ownership.** Trace special cases to the invariant's owner. Would replacing an outer implementation invalidate inner logic or explanations?
 - **Reuse.** Find adjacent and shared facilities that already provide the guarantee. Identify exactly which behavior to reuse.
-- **Structure.** Look for duplicate state, unnecessary conversions, nesting, dead code and excess visibility. The reviewer independently rebuilds the first three columns in `Structure and visibility` from the proposal or code and its consumers, then chooses an action. Main compares the two audits and resolves disagreements against the contract.
+- **Structure.** Look for duplicate state, unnecessary conversions, nesting, dead code and excess visibility. The reviewer independently rebuilds the first three columns in `Structure and visibility` from the proposal or code and its consumers. Keep the table internal. Main checks objections against its own audit and resolves disagreements against the contract.
 
   Narrow, inline, reuse or delete unjustified definitions within scope. Reopen Design when required. Privacy or easier tests alone cannot justify a boundary. Keep local steps that improve readability.
 - **Tests.** When mocks and fixtures dominate, try the same violation at the operation boundary. Test refund eligibility on values. Reserve `CliRunner` for CLI promises such as exit codes. Moving setup into a fixture alone saves no work.
@@ -40,4 +40,4 @@ Main uses `verify` to compare behavior. Resolve disagreements and compare total 
 
 ## Apply only justified simplifications
 
-Locate each finding in the proposal or code. Give the concrete cost and a simpler alternative. Deduplicate by mechanism. Resolve uncertain legacy guards or fallbacks with the user when the contract and production evidence leave behavior open. For an authorized edit, Main applies behavior-preserving fixes within the current stage. Report fixes, skips and out-of-scope owners briefly.
+Locate each finding in the proposal or code. Give the concrete cost. Deduplicate by mechanism. Main evaluates simpler alternatives and resolves uncertain legacy guards or fallbacks with the user when the contract and production evidence leave behavior open. For an authorized edit, Main applies behavior-preserving fixes within the current stage and reports fixes, skips and out-of-scope owners briefly.

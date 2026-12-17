@@ -9,4 +9,4 @@ Main sets the target once and passes it through every check. Honor explicit limi
 
 For `--changed-since <ref>`, use the selected base and run against the target tree. Substitute explicit paths for the flag on path reviews. Check new files separately. **A report that includes unrelated edits cannot clear a single commit.**
 
-Review what you can establish. Report unknown bases, exclusions and checks that could not isolate the target.
+Main reports unknown bases, exclusions and checks that could not isolate the target.

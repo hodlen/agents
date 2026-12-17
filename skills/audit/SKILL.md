@@ -23,6 +23,6 @@ Trace the design or diff through its consumers.
 
 ## Try to disprove each finding
 
-Trace the case or run a minimal read-only reproduction in this pass. Ask Main for separate verification only for deep investigation in another subsystem.
+Trace the case or run a minimal read-only reproduction in this pass.
 
-Group by cause, highest impact first. Give the proposal section or file and line, triggering input or state, expected result with its source, actual result and consequence. Separate confirmed findings from plausible ones with missing evidence. Drop refuted claims. State scope and gaps even when nothing survives.
+Group by cause, highest impact first. Give the proposal section or file and line, triggering input or state, expected result with its source, actual result and consequence. Separate confirmed findings from open questions. Drop refuted claims. Main states scope and verification gaps in the user-facing audit.

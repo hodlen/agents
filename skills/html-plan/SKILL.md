@@ -40,7 +40,7 @@ Each level answers one question, and the question picks the exhibit. Promises co
 
 1. **Read first.** Find the consumers, entrypoints, records, and existing owners the change touches. Note exact paths, lines, and the user's words.
 2. **Write the level-1 promises** and read them aloud. Fix them before anything else. A failure the consumer can see is a promise of its own.
-3. **Prove a rule with examples.** When a promise or owner claim is a rule, its exhibit is a test sketch in the project's test language: a normal, a boundary, and a failure case.
+3. **Put the decisive case beside the choice it changes.** Give the smallest input or sequence where alternatives diverge. Show the expected outcome and its basis, or ask the reader to choose between outcomes. For a rule, use a test sketch in the project's test language covering normal, boundary and failure cases. Distinguish proposed tests from observed results.
 4. **Name the owner at level 2.** Prefer an existing owner. For a new one, the claim says why no existing owner fits.
 5. **Put each edit under the claim it serves.** Show the proposed `doc-code diff` or `doc-schema diff`. Mark new paths and put each public or shared declaration on its own line for comments.
 6. **Flag what you did not check.** Put an assumption the plan relies on as a `<doc-note tone="risk">` under the claim that needs it, with the check that will settle it.
@@ -106,24 +106,39 @@ Replace the sample request, file counts, and exhibits with evidence for the actu
     </doc-claim>
   </doc-claim>
   <doc-claim>
-    <p>A user can pin up to five notes.</p>
-    <doc-mock frame="none" w="360"><template>
-      <p>5 of 5 notes pinned. Unpin a note to pin another.</p>
-      <button disabled>Pin note</button>
-    </template></doc-mock>
+    <p>A repeat pin succeeds at the limit.</p>
+    <doc-code title="Test sketch at the selected limit" lang="ts"><script type="text/plain">
+const full = storeWith(limit, note);
+expect(full.pin(note)).toEqual(ok());
+expect(full.pinnedCount()).toBe(limit);
+expect(full.pin(other)).toEqual(err(PinLimitReached));
+    </script></doc-code>
+    <doc-ask id="pin-repeat">
+      <p>The notebook is full. What must a retry of the last pin return?</p>
+      <label><input type="radio" name="pin-repeat" value="ok" data-rec>Success. The note is already pinned and uses no extra slot.</label>
+      <label><input type="radio" name="pin-repeat" value="error">Limit reached. Reject every pin request while full.</label>
+    </doc-ask>
+  </doc-claim>
+  <doc-claim>
+    <p>A user can pin up to five notes, even across tabs.</p>
+    <doc-code title="Test sketch for the five-note option" lang="ts"><script type="text/plain">
+expect(storeWith(4).pin(note)).toEqual(ok());
+expect(storeWith(5).pin(note)).toEqual(err(PinLimitReached));
+    </script></doc-code>
     <doc-ask id="pin-limit">
       <p>How many notes can a user pin?</p>
       <label><input type="radio" name="pin-limit" value="5" data-rec>5 notes</label>
       <label><input type="radio" name="pin-limit" value="10">10 notes</label>
     </doc-ask>
-    <doc-claim> <!-- 2.1 · WHO KEEPS IT: the owner, proved by a test sketch -->
-      <p><code>NoteStore.pin()</code> rejects a pin past the limit with <code>PinLimitReached</code>.</p>
-      <doc-code file="src/notes/store.test.ts" title="Test sketch (new)" lang="ts"><script type="text/plain">
-test("pins up to the limit", () => expect(storeWith(4).pin(note)).toEqual(ok()));
-test("rejects the pin past the limit", () => expect(storeWith(5).pin(note)).toEqual(err(PinLimitReached)));
-test("a repeated pin changes nothing", () => expect(storeWith(5, note).pin(note)).toEqual(ok()));
+    <doc-claim> <!-- 3.1 · WHO KEEPS IT -->
+      <p><code>NoteStore.pin()</code> must reserve the last slot only once.</p>
+      <doc-code file="src/notes/store.test.ts" title="Two-tab test sketch" lang="ts"><script type="text/plain">
+const book = storeWith(limit - 1);
+const results = await raceForLastSlot(book, note, other);
+expect(results).toEqual(expect.arrayContaining([ok(), err(PinLimitReached)]));
+expect(book.pinnedCount()).toBe(limit);
       </script></doc-code>
-      <doc-note tone="risk">Not checked: two tabs can pin at the same time. A unique count in SQL will settle it.</doc-note>
+      <doc-note tone="risk">Before you choose the write path, test two connections to the store. Make both read one free slot before either writes, or show how the store prevents this. Reject two successes. A serial run cannot settle this.</doc-note>
     </doc-claim>
   </doc-claim>
   <doc-claim aux="scope"><p>Search keeps its current sort order.</p></doc-claim>

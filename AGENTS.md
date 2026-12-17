@@ -33,6 +33,8 @@ In staged review, the user chooses direction early and reviews concrete work. In
 | Refinement (15%) | Correct or remove | The work, deviations from Design and each deferred step with its check. Resolve remaining choices here. |
 | Acceptance (5%) | Simplify or remove | The verified result. If the user flags excess, you choose, apply and verify the edits. |
 
+**Bring each case that could reverse a decision into the stage that makes it.** Before deciding, write the smallest distinguishing input or sequence, the competing outcomes and what each would change. Ground the expectation independently or surface the choice. Use pseudocode until the check can run.
+
 **Stop after Design and again after Refinement** for explicit user approval or waiver. Neither self-assessment nor green tests suffice. At Refinement, ask before freezing.
 
 > If all remaining checks passed, would you accept this result with only the option to request cuts or simplifications?
@@ -177,9 +179,11 @@ Create scratch with `mktemp -d "${TMPDIR:-/tmp}/<project>-<topic>-XXXXXX"`. Link
 
 ## Delegation and workspace
 
-Only Main delegates and writes to the worktree. Main owns communication, scope, integration and verification. Delegate when independence, isolation or parallelism repays coordination. Brief the outcome, scope, stage, stop point and checks. Ground constraints in user agreements or verifiable facts. Pose hypotheses as questions. Subagents pause affected work and report failed premises or design forks to Main. Resume for continuity.
+Only Main writes to the worktree. Main owns communication, scope, integration and verification. Use explorers and workers when independence, isolation or parallelism repays coordination. Brief the outcome, scope, stage, stop point and checks. Ground constraints in user agreements or verifiable facts. Pose hypotheses as questions. Subagents pause affected work and report failed premises or design forks to their caller.
 
-Explorers and reviewers are read-only. **Start independent reviews without conversation history.** Share the verbatim request, applicable instructions, sourced agreements, approved design, proposal or scoped diff, evidence and gaps. Label proposals as such. Withhold your verdict and unconfirmed assumptions. If no independent reviewer is available, review directly and disclose lost independence.
+Explorers and reviewers are read-only. **Main starts a reviewer without history as soon as a non-trivial problem is clear.** Work in parallel. Share only the verbatim request, applicable instructions, sourced agreements, approved decisions and clean baseline references. Wait for independent criteria and cases before sharing the proposal or scoped diff, tests, reports and gaps. Withhold verdicts and unconfirmed assumptions.
+
+**Resume agents across stages unless independence requires a fresh start.** Keep the reviewer current on material proposals, changes, user corrections and new evidence. Complete review and verification before presenting work.
 
 Workers write only in assigned scratch. Include relevant user edits in ordinary baselines. Require patches against the supplied baseline, including new files, reasons, checks and blockers.
 

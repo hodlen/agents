@@ -7,6 +7,8 @@ description: "Run before presenting an engineering Design (even without a diff),
 
 Main prepares the next user decision. Set the [review scope](references/scope.md) once for all checks. A mid-work checkpoint grants no approval.
 
+At each stage, lead with the cases that could change the pending decision. Show the result or the proposed expectation beside that decision. For blocked checks, give the assumption, its effect on the recommendation and the earliest check that can settle it.
+
 ## Design
 
 Could another agent implement the proposal without deciding its architecture or promises? Surface remaining choices with a recommendation.
@@ -33,7 +35,7 @@ Finish the agreed wiring, fix defects within the approved design and leave no st
 Reuse evidence only while scope, inputs and assumptions hold. A file review cannot clear a branch. Resetting a reminder supplies no evidence.
 
 1. Use `verify` for evidence gaps at the current stage. Start any requested clean-room comparison in `simplify` alongside review.
-2. Combine outstanding `audit` and `simplify` questions in one independent review with current reports. Skip delegation when only tool checks remain.
+2. Review the full current scope, including interactions between increments. Resume the reviewer with current reports for outstanding `audit` and `simplify` questions. If review was missed or a fresh review is required, start with the problem under `Delegation and workspace`. Skip repeat review when only tool checks remain.
 3. Resolve findings within scope. Remove unrelated agent edits, incidental churn and redundant tests. Check deletions by search. Recheck affected evidence on the combined result. Reopen the earliest affected stage for changed decisions. A read-only request ends with findings.
 
 Present the result, the choices needing judgment and your recommendation. Separate blockers, verification gaps and follow-ups. Observe the approval stops in `Direct work and staged review`.
