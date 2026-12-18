@@ -18,7 +18,7 @@ crapper --changed-since <ref> --coverage-command '<project coverage command>'
 dryer
 ```
 
-Use `--no-coverage` to omit coverage explicitly. If all functions show zero coverage, check where the command writes and where crapper reads. Report missing tools or evidence. Refresh affected reports in `.metrics/` after edits. CRAP above 10 warrants checking for mixed decisions or untested promises. Case dispatch can be justified. Check dryer pairs involving the target for a shared decision.
+Use `--no-coverage` to omit coverage explicitly. If all functions show zero coverage, check where the command writes and where crapper reads. Report missing tools or evidence. Run `crapper` and `dryer` once per review pass. Refresh only invalidated reports. CRAP above 10 warrants checking for mixed decisions or untested promises. Case dispatch can be justified. Check dryer pairs involving the target for a shared decision.
 
 ## Review the cost of each decision
 
@@ -36,7 +36,7 @@ On explicit request, Main starts one worker in a fresh context with shared facil
 
 Give only the agreed behavior, approved design, consumer boundary, verified constraints, stage and checks. Withhold the candidate, diff, your verdict and unconfirmed test assumptions. For comparable production code, convert 25-50% of the candidate's lines into an absolute target. Share only the absolute target, without the original size. Reject savings from shifted work, lost behavior or weaker verification.
 
-Main uses `verify` to compare behavior. Resolve disagreements and compare total cost before adopting a simplification.
+Main runs the existing consumer tests and review cases against both implementations. Resolve disagreements and compare total cost before adopting a simplification.
 
 ## Apply only justified simplifications
 

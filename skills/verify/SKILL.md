@@ -10,8 +10,8 @@ What evidence would change the decision? Main runs checks within the [review sco
 ## Verify at the first useful point
 
 - **Design.** Check existing facilities, SDK and data contracts before relying on them. Use authorized read-only live checks for external assumptions, including each fake. Try the cheapest falsifying case. Two simulated payouts after a failed write expose a dependency on gateway deduplication. A fake that deduplicates cannot prove the gateway does. Report unavailable checks and the affected design choices.
-- **Refinement.** Pass core behavior tests at the consumer boundary. Defer mutation while interim stubs can distort results.
-- **Delivery, including direct work.** Complete mutation and harmless-change checks. Run behavior tests, integration checks for real IO and authorized smoke checks. Provide alternative evidence where no executable boundary exists.
+- **Refinement.** Pass core behavior tests at the consumer boundary. Reserve mutation testing for delivery. Skip mutation runs during intermediate edits and clean-room trials.
+- **Delivery, including direct work.** Run mutation and harmless-change checks on the converged diff. Repeat only invalidated checks. Run behavior tests, integration checks for real IO and authorized smoke checks. Provide alternative evidence where no executable boundary exists.
 
 Apply the equivalent-implementation check in `Tests as contracts` as soon as both implementations are available.
 
