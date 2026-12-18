@@ -1,9 +1,6 @@
-// The ledger-echo hook is a stateless reminder in two layers: an edit tool that writes a
-// ledger CONTRACT.md gets one, and a Stop after a recent contract change gets one more
-// when the final message neither echoes nor says there was no agreement update.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -46,29 +43,37 @@ test('reads, shell calls, and contracts outside the ledgers stay silent, and not
   assert.deepEqual(await readdir(home), ['state']);
 });
 
-test('at Stop, a recent contract change without an echo gets one more reminder', async t => {
-  const { contract, run } = await sandbox(t);
-  const stop = (extra) => run({ hook_event_name: 'Stop', ...extra });
-  assert.equal(stop({ last_assistant_message: 'Done.' }), null, 'no recent contract');
+test('Stop ignores concurrent writes, earlier turns, reads and failed edits', async t => {
+  const { home, contract, run } = await sandbox(t);
+  const transcript_path = join(home, 'session.jsonl');
+  const edit = { type: 'FileChange', status: 'completed', changes: { [contract]: { type: 'add' } } };
+  const codex = (turn_id, item) => ({ type: 'event_msg', payload: { type: 'item_completed', turn_id, item } });
+  await writeFile(contract, 'updated');
+  await writeFile(transcript_path, [
+    codex('abc', edit),
+    codex('ab', { ...edit, status: 'failed' }),
+    codex('move', { ...edit, changes: { draft: { type: 'update', move_path: contract } } }),
+    codex('outside', { ...edit, changes: { [join(home, 'CONTRACT.md')]: { type: 'add' } } }),
+    { type: 'user', promptId: 'pqr', toolUseResult: { filePath: contract, structuredPatch: [] } },
+    { type: 'user', promptId: 'pq', toolUseResult: { file: { filePath: contract }, type: 'text' } },
+  ].map(row => JSON.stringify(row)).join('\n'));
+  const stop = extra => run({ hook_event_name: 'Stop', transcript_path, last_assistant_message: 'Done.', ...extra });
+  assert.equal(stop({ turn_id: 'other' }), null, 'a concurrent edit is not ours');
+  assert.equal(stop({ turn_id: 'ab' }), null, 'a failed patch did not write');
+  assert.equal(stop({ prompt_id: 'pq' }), null, 'reading the same contract in a later turn');
+  assert.equal(stop({ turn_id: 'outside' }), null, 'outside the ledger');
+  assert.equal(stop({}), null, 'missing turn');
+  assert.equal(stop({ turn_id: 'abc', transcript_path: null }), null, 'missing transcript');
+  assert.equal(stop({ turn_id: 'move' }).decision, 'block');
 
-  await writeFile(contract, '- `csv-legacy`: old columns\n');   // a script or shell write counts too
-  const out = stop({ last_assistant_message: 'Done. Exports stream now.' });
-  assert.equal(out.decision, 'block');
-  assert.match(out.reason, /refunds-2026-11-18\/CONTRACT\.md[\s\S]*No agreement updates/);
-
-  assert.equal(stop({ last_assistant_message: 'Done.', stop_hook_active: true }), null, 'once per stop');
-  assert.equal(stop({ last_assistant_message: 'Recorded:\n- add `csv-legacy`: exports keep the old columns.' }), null, 'an echo passes');
-  assert.equal(stop({ last_assistant_message: 'Marked the task done. No agreement updates.' }), null, 'so does saying there was none');
-  assert.equal(stop({}), null, 'an unknown final message passes');
-
-  const old = new Date(Date.now() - 31 * 60 * 1000);
-  await utimes(contract, old, old);
-  assert.equal(stop({ last_assistant_message: 'Done.' }), null, 'an older change passes');
-});
-
-test('an echo near the start of a long final message passes Stop', async t => {
-  const { contract, run } = await sandbox(t);
-  await writeFile(contract, '- audit: agreed');
-  const message = 'add audit: agreed\n' + 'details\n'.repeat(32000);
-  assert.equal(run({ hook_event_name: 'Stop', last_assistant_message: message }), null);
+  for (const turn of [{ turn_id: 'abc' }, { prompt_id: 'pqr' }]) {
+    const out = stop(turn);
+    assert.equal(out.decision, 'block');
+    assert.match(out.reason, /refunds-2026-11-18\/CONTRACT\.md[\s\S]*No agreement updates/);
+    assert.equal(stop({ ...turn, stop_hook_active: true }), null);
+    assert.equal(stop({ ...turn, last_assistant_message: 'add audit: agreed\n' + 'details\n'.repeat(32000) }), null);
+    assert.equal(stop({ ...turn, last_assistant_message: 'No agreement updates.' }), null);
+    assert.equal(stop({ ...turn, last_assistant_message: null }), null);
+  }
+  assert.deepEqual((await readdir(home)).sort(), ['session.jsonl', 'state']);
 });
